@@ -6,6 +6,9 @@
     <title>Painel Executivo — Réveillon Casa Mirante 2026</title>
     <link rel="icon" type="image/jpeg" href="src/cervejaria_escola_mirante_logo.jpeg">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #060911; color: #f1f5f9; }
@@ -13,29 +16,46 @@
         .custom-scrollbar::-webkit-scrollbar-track { background: #060911; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #334155; }
-        .glass-panel { background: rgba(13, 19, 34, 0.75); backdrop-filter: blur(16px); border: 1px solid rgba(217, 119, 6, 0.18); box-shadow: 0 20px 40px -15px rgba(0,0,0,0.5); }
-        .glass-panel-subtle { background: rgba(10, 15, 27, 0.6); border: 1px solid rgba(255, 255, 255, 0.07); }
+        .glass-panel { background: rgba(13, 19, 34, 0.78); backdrop-filter: blur(16px); border: 1px solid rgba(217, 119, 6, 0.18); box-shadow: 0 20px 40px -15px rgba(0,0,0,0.5); }
+        .glass-panel-subtle { background: rgba(10, 15, 27, 0.65); border: 1px solid rgba(255, 255, 255, 0.07); }
         .glow-amber { box-shadow: 0 0 25px -5px rgba(217, 119, 6, 0.25); }
         .gradient-text { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .mesa-pin {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .mesa-pin:hover:not(.mesa-ocupada) {
+            transform: translate(-50%, -50%) scale(1.22);
+            z-index: 30;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-amber-500 selection:text-slate-950">
 
-    <header class="bg-[#090e1a]/90 border-b border-amber-500/20 sticky top-0 z-50 backdrop-blur-xl">
+    <!-- TOP HEADER -->
+    <header class="bg-[#090e1a]/90 border-b border-amber-500/20 sticky top-0 z-40 backdrop-blur-xl">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3.5">
                 <div class="relative">
-                    <img src="src/cervejaria_escola_mirante_logo.jpeg" alt="Logo Casa Mirante" class="w-11 h-11 object-cover rounded-xl border border-amber-500/50 shadow-lg shadow-amber-500/20">
+                    <img src="src/cervejaria_escola_mirante_logo.jpeg" alt="Logo Casa Mirante" onerror="this.style.display='none'" class="w-11 h-11 object-cover rounded-xl border border-amber-500/50 shadow-lg shadow-amber-500/20">
                     <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-[#090e1a]"></div>
                 </div>
                 <div>
-                    <h1 class="text-xl font-black tracking-tight text-white flex items-center gap-2">
-                        CASA MIRANTE 
-                    </h1>
+                    <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl font-black tracking-tight text-white">CASA MIRANTE</h1>
+                        <span id="db-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+                            Conectando...
+                        </span>
+                    </div>
                     <p class="text-xs font-semibold text-amber-400/90 tracking-wider uppercase">Engenharia Financeira • Réveillon 2026</p>
+                </div>
+                    
                 </div>
             </div>
             
+            <!-- NAVEGAÇÃO -->
             <nav class="flex bg-[#04070f] p-1.5 rounded-xl border border-slate-800/80 text-xs sm:text-sm font-semibold overflow-x-auto max-w-full custom-scrollbar">
                 <button onclick="switchTab('guia')" id="btn-guia" class="tab-btn px-4 py-2.5 rounded-lg transition-all duration-300 bg-amber-500 text-slate-950 font-bold shadow-lg shadow-amber-500/20">Guia & Cálculos</button>
                 <button onclick="switchTab('simulador')" id="btn-simulador" class="tab-btn px-4 py-2.5 rounded-lg transition-all duration-300 text-slate-400 hover:text-white">Simulador & DRE</button>
@@ -46,9 +66,10 @@
         </div>
     </header>
 
+    <!-- CONTEÚDO PRINCIPAL -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 my-8 flex-1 w-full space-y-8">
 
-        <!-- ABA 1: GUIA -->
+        <!-- ABA 1: GUIA & CÁLCULOS -->
         <section id="tab-guia" class="tab-content space-y-8">
             <div class="glass-panel p-8 sm:p-10 rounded-3xl relative overflow-hidden glow-amber">
                 <div class="absolute -right-20 -top-20 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -60,7 +81,7 @@
                         Governança Financeira & Precificação <span class="gradient-text">Réveillon 2026</span>
                     </h2>
                     <p class="text-slate-300 text-sm sm:text-base leading-relaxed font-normal">
-                        Uma plataforma intuitiva desenhada para conectar a ficha técnica de insumos em tempo real, a estrutura de custos fixos e os lotes comerciais. Garante total previsibilidade de caixa, blindagem de margem e segurança jurídica/fiscal para a Casa Mirante.
+                        Plataforma integrada conectando ficha técnica de insumos em tempo real, custos fixos (incluindo marketing/tráfego pago), simulação de lotes e controle comercial com mapa interativo fiel às plantas oficiais (Andar Pub e Andar Restaurante).
                     </p>
                 </div>
             </div>
@@ -81,34 +102,34 @@
                             <h4 class="text-base font-bold text-white">Ficha Técnica F&B</h4>
                             <p class="text-slate-400 text-xs leading-relaxed">Ajuste os preços unitários reais de compras. O custo por adulto é atualizado instantaneamente conforme oscilações do mercado.</p>
                         </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] font-semibold text-amber-400/90 flex items-center gap-1">Acesse a 1ª Aba ➔</div>
+                        <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] font-semibold text-amber-400/90 flex items-center gap-1">Acesse a 3ª Aba ➔</div>
                     </div>
 
                     <div class="glass-panel-subtle p-6 rounded-2xl hover:border-amber-500/40 transition duration-300 flex flex-col justify-between group">
                         <div class="space-y-3">
                             <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-extrabold text-sm group-hover:scale-110 transition">02</div>
-                            <h4 class="text-base font-bold text-white">Custos Fixos</h4>
-                            <p class="text-slate-400 text-xs leading-relaxed">Configure as despesas estruturais fixas: cachê musical, número de profissionais freelas no salão/cozinha, ECAD e ambientação.</p>
+                            <h4 class="text-base font-bold text-white">Custos Fixos & Marketing</h4>
+                            <p class="text-slate-400 text-xs leading-relaxed">Configure cachê musical, freelas, ECAD, ambientação e o investimento em Marketing / Tráfego Pago.</p>
                         </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] font-semibold text-emerald-400/90 flex items-center gap-1">Acesse a 2ª Aba ➔</div>
+                        <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] font-semibold text-emerald-400/90 flex items-center gap-1">Acesse a 4ª Aba ➔</div>
                     </div>
 
                     <div class="glass-panel-subtle p-6 rounded-2xl hover:border-amber-500/40 transition duration-300 flex flex-col justify-between group">
                         <div class="space-y-3">
                             <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400 flex items-center justify-center font-extrabold text-sm group-hover:scale-110 transition">03</div>
                             <h4 class="text-base font-bold text-white">Simulador & DRE</h4>
-                            <p class="text-slate-400 text-xs leading-relaxed">Insira o volume de vendas por lote para gerar a DRE executiva com faturamento, deduções fiscais e lucro líquido final.</p>
+                            <p class="text-slate-400 text-xs leading-relaxed">Simule o volume de vendas por lote e faixa etária para visualizar faturamento, deduções fiscais e lucro líquido.</p>
                         </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] font-semibold text-blue-400/90 flex items-center gap-1">Acesse a 3ª Aba ➔</div>
+                        <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] font-semibold text-blue-400/90 flex items-center gap-1">Acesse a 2ª Aba ➔</div>
                     </div>
 
                     <div class="glass-panel-subtle p-6 rounded-2xl hover:border-amber-500/40 transition duration-300 flex flex-col justify-between group">
                         <div class="space-y-3">
                             <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-400 flex items-center justify-center font-extrabold text-sm group-hover:scale-110 transition">04</div>
-                            <h4 class="text-base font-bold text-white">Controle de Vendas</h4>
-                            <p class="text-slate-400 text-xs leading-relaxed">Registre titular, CPF, endereço, acompanhantes individuais para a portaria e pagamentos. Controle fiscal completo.</p>
+                            <h4 class="text-base font-bold text-white">Controle de Vendas & Mapa</h4>
+                            <p class="text-slate-400 text-xs leading-relaxed">Classifique cada convidado por faixa etária, calcule cartão (+10% em até 3x) e escolha mesas direto sobre a planta oficial em PDF.</p>
                         </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] font-semibold text-purple-400/90 flex items-center gap-1">Acesse a 4ª Aba ➔</div>
+                        <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] font-semibold text-purple-400/90 flex items-center gap-1">Acesse a 5ª Aba ➔</div>
                     </div>
                 </div>
             </div>
@@ -118,7 +139,7 @@
                     <div>
                         <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-md border border-amber-500/20">F&B Open Bar / Food</span>
                         <h4 class="text-lg font-extrabold text-white mt-3 mb-2">Modelagem 5 Horas</h4>
-                        <p class="text-slate-300 text-xs leading-relaxed">A volumetria individual é calculada para 5 horas de evento (22h às 03h). Contempla tábua de frios (160g), 7 porções de salgados, massas, ceia aquecida com cortes nobres, sobremesas e <b>2,8L de chopes artesanais</b>, espumante Garibaldi e drinks por convidado.</p>
+                        <p class="text-slate-300 text-xs leading-relaxed">Volumetria individual calculada para 5 horas de evento (22h às 03h): tábua de frios, 7 porções de salgados, massas, ceia aquecida, sobremesas e <b>2,8L de chopes artesanais</b>, espumante e drinks por convidado.</p>
                     </div>
                     <div class="text-xs font-semibold text-amber-400 border-t border-slate-800/80 pt-3">Totalmente sensível a aumentos de cotação.</div>
                 </div>
@@ -127,18 +148,18 @@
                     <div>
                         <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md border border-emerald-500/20">Rateio Operacional</span>
                         <h4 class="text-lg font-extrabold text-white mt-3 mb-2">Custo Fixo por Pessoa</h4>
-                        <p class="text-slate-300 text-xs leading-relaxed">A estrutura soma <strong class="text-amber-400" id="guia-fixo-total-card">R$ 8.880,00</strong>. O rateio distribui esse custo fixo pelo número total de adultos simulados. Com 80 adultos, o peso fixo é de <strong class="text-emerald-400">R$ 111,00/pessoa</strong>; com 60 adultos, sobe para <strong class="text-emerald-400">R$ 148,00/pessoa</strong>.</p>
+                        <p class="text-slate-300 text-xs leading-relaxed">A estrutura soma <strong class="text-amber-400" id="guia-fixo-total-card">R$ 8.880,00</strong> (incluindo Marketing/Tráfego). O rateio distribui esse custo fixo pelo total de adultos simulados.</p>
                     </div>
                     <div class="text-xs font-semibold text-emerald-400 border-t border-slate-800/80 pt-3" id="guia-formula-rateio-card">Rateio = Custo Fixo ÷ Adultos Simulados</div>
                 </div>
 
                 <div class="glass-panel p-7 rounded-2xl flex flex-col justify-between space-y-4">
                     <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-blue-400 bg-blue-500/10 px-2.5 py-1 rounded-md border border-blue-500/20">Deduções Comerciais</span>
-                        <h4 class="text-lg font-extrabold text-white mt-3 mb-2">Impostos & Adquirentes</h4>
-                        <p class="text-slate-300 text-xs leading-relaxed">Aplica-se uma dedução automática de <b>8,65%</b> sobre a receita bruta de cada ingresso: sendo <b>5,65%</b> referentes a tributos sobre faturamento e <b>3,00%</b> relativos às taxas médias de processamento de cartão de crédito e Pix.</p>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-blue-400 bg-blue-500/10 px-2.5 py-1 rounded-md border border-blue-500/20">Deduções & Crédito</span>
+                        <h4 class="text-lg font-extrabold text-white mt-3 mb-2">Impostos e Repasse Cartão</h4>
+                        <p class="text-slate-300 text-xs leading-relaxed">Na DRE aplica-se <b>8,65%</b> (5,65% impostos + 3,00% taxas médias). No Controle de Vendas, pagamentos no <b>Cartão de Crédito</b> recebem acréscimo automático de <b>+10%</b> cobrado do cliente (em até 3x).</p>
                     </div>
-                    <div class="text-xs font-semibold text-blue-400 border-t border-slate-800/80 pt-3">Receita Líquida Real = Bruto - 8,65%</div>
+                    <div class="text-xs font-semibold text-blue-400 border-t border-slate-800/80 pt-3">Receita Líquida DRE = Bruto - 8,65%</div>
                 </div>
             </div>
 
@@ -147,7 +168,7 @@
                     <div class="space-y-3 max-w-2xl">
                         <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-bold uppercase tracking-wider">Margem de Segurança</span>
                         <h3 class="text-2xl font-black text-white">Análise Dinâmica do Ponto de Equilíbrio</h3>
-                        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">O Ponto de Equilíbrio (Breakeven) estabelece a meta mínima de ingressos para zerar os custos da festa. Com o ticket médio de R$ 450,00, após pagar os insumos de F&B e os impostos, cada ingresso gera uma sobra líquida de <b>R$ 290,64</b> para quitar os <span id="guia-fixo-breakeven-text" class="text-amber-400 font-bold">R$ 8.880,00</span> fixos da casa.</p>
+                        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">O Ponto de Equilíbrio (Breakeven) estabelece a meta mínima de ingressos adultos para zerar os custos da festa, considerando os <span id="guia-fixo-breakeven-text" class="text-amber-400 font-bold">R$ 8.880,00</span> de custos fixos da casa.</p>
                     </div>
 
                     <div class="w-full md:w-auto bg-[#04070f] p-6 rounded-2xl border border-slate-800 text-center flex flex-col items-center justify-center space-y-1 min-w-[240px]">
@@ -314,16 +335,78 @@
 
         <!-- ABA 4: CUSTOS FIXOS -->
         <section id="tab-fixos" class="tab-content hidden space-y-8">
-            <div class="glass-panel p-6 sm:p-8 rounded-2xl">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+            
+            <!-- CARDS DE INDICADORES ESTRATÉGICOS (ATUALIZAM EM TEMPO REAL) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-rose-500">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Custo Fixo Total</span>
+                    <div id="fixos-card-total" class="text-2xl font-black text-white mt-1">R$ 8.880,00</div>
+                    <span id="fixos-card-itens-sub" class="text-xs text-slate-400 mt-1 block">7 centros de custo ativos</span>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-amber-500">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Ponto de Equilíbrio</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">Dinâmico</span>
+                    </div>
+                    <div id="fixos-card-breakeven" class="text-2xl font-black text-emerald-400 mt-1">31 Adultos</div>
+                    <span id="fixos-card-breakeven-sub" class="text-xs text-slate-400 mt-1 block">A partir do 32º ingresso é lucro</span>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-blue-500">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Rateio Fixo / Adulto</span>
+                    <div id="fixos-card-rateio" class="text-2xl font-black text-blue-400 mt-1">R$ 88,80</div>
+                    <span id="fixos-card-rateio-sub" class="text-xs text-slate-400 mt-1 block">Base 100 adultos (Meta ideal)</span>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-purple-500">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Maior Peso no Fixo</span>
+                    <div id="fixos-card-maior" class="text-lg font-black text-purple-300 mt-1 truncate">Atração Musical</div>
+                    <span id="fixos-card-maior-sub" class="text-xs text-slate-400 mt-1 block">R$ 4.300,00 (48,4% do total)</span>
+                </div>
+            </div>
+
+            <!-- TABELA DE CUSTOS FIXOS -->
+            <div class="glass-panel p-6 sm:p-8 rounded-2xl space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
                         <h2 class="text-lg font-bold text-white">Estrutura de Custos Fixos (Casa Mirante)</h2>
-                        <p class="text-xs text-slate-400">Altere tanto a quantidade/equipe quanto o valor unitário (Salvo no navegador)</p>
+                        <p class="text-xs text-slate-400">Altere quantidades ou valores unitários para ver o impacto imediato no Breakeven e na DRE (Salvo no navegador)</p>
                     </div>
-                    <div class="bg-amber-500/10 border border-amber-500/30 px-4 py-2 rounded-xl text-right">
-                        <span class="text-xs font-semibold text-amber-400 block uppercase">Custo Fixo Total</span>
-                        <span id="total-fixos-badge" class="text-xl font-extrabold text-amber-400">R$ 8.880,00</span>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="toggleFormNovoFixo()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                            <span>+ Novo Custo Fixo</span>
+                        </button>
+                        <div class="bg-amber-500/10 border border-amber-500/30 px-4 py-2 rounded-xl text-right">
+                            <span class="text-xs font-semibold text-amber-400 block uppercase">Custo Fixo Total</span>
+                            <span id="total-fixos-badge" class="text-xl font-extrabold text-amber-400">R$ 8.880,00</span>
+                        </div>
                     </div>
+                </div>
+
+                <!-- Formulário rápido para adicionar item fixo extra -->
+                <div id="box-novo-fixo" class="hidden bg-[#04070f] p-4 rounded-xl border border-emerald-500/30">
+                    <form id="form-novo-fixo" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Item / Categoria *</label>
+                            <input type="text" id="nf-item" required placeholder="Ex: Gerador / Segurança" class="w-full bg-[#060911] border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Descrição / Detalhes</label>
+                            <input type="text" id="nf-desc" placeholder="Ex: Locação para o evento" class="w-full bg-[#060911] border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Qtd *</label>
+                            <input type="number" id="nf-qtd" min="1" value="1" required class="w-full bg-[#060911] border border-slate-800 rounded-lg px-3 py-2 text-xs text-white font-bold text-center focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Valor Unit. (R$) *</label>
+                            <input type="number" id="nf-preco" step="0.01" min="0" required placeholder="0.00" class="w-full bg-[#060911] border border-slate-800 rounded-lg px-3 py-2 text-xs text-amber-400 font-bold text-right focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-1">
+                            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2 rounded-lg text-xs transition">Salvar</button>
+                        </div>
+                    </form>
                 </div>
 
                 <div class="overflow-x-auto custom-scrollbar">
@@ -335,6 +418,8 @@
                                 <th class="pb-3 text-center">Qtd / Profissionais</th>
                                 <th class="pb-3 text-right">Valor Unitário (R$)</th>
                                 <th class="pb-3 text-right">Total (R$)</th>
+                                <th class="pb-3 text-right">% Fixo</th>
+                                <th class="pb-3 text-center"></th>
                             </tr>
                         </thead>
                         <tbody id="tabela-fixos-body" class="divide-y divide-slate-800/60"></tbody>
@@ -346,7 +431,7 @@
         <!-- ABA 5: CONTROLE DE VENDAS -->
         <section id="tab-vendas" class="tab-content hidden space-y-8">
             
-            <!-- RESUMO EXECUTIVO -->
+            <!-- RESUMO EXECUTIVO DE VENDAS E CONVITES -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-amber-500">
                     <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Arrecadado</span>
@@ -370,7 +455,7 @@
                 </div>
             </div>
 
-            <!-- VISUALIZADORES -->
+            <!-- VISUALIZADORES E METRICAS DE META E PAGAMENTO -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="glass-panel p-6 rounded-2xl space-y-4">
                     <div class="flex justify-between items-center">
@@ -410,7 +495,7 @@
                             <span id="pgto-pct-pix" class="text-[9px] text-slate-500">0%</span>
                         </div>
                         <div class="bg-[#04070f] p-2.5 rounded-xl border border-slate-800/80">
-                            <span class="text-[10px] text-slate-400 font-bold block uppercase">CRÉDITO</span>
+                            <span class="text-[10px] text-slate-400 font-bold block uppercase">CRÉDITO (+10%)</span>
                             <span id="pgto-val-credito" class="font-extrabold text-amber-400 block mt-0.5">R$ 0</span>
                             <span id="pgto-pct-credito" class="text-[9px] text-slate-500">0%</span>
                         </div>
@@ -428,26 +513,30 @@
                 </div>
             </div>
 
-            <!-- FORMULÁRIO DE CADASTRO -->
+            <!-- FORMULÁRIO DE CADASTRO COM CLASSIFICAÇÃO INDIVIDUAL E MAPA INTERATIVO -->
             <div class="glass-panel p-6 sm:p-8 rounded-2xl">
-                <div class="flex items-center justify-between mb-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                     <div>
                         <h2 class="text-lg font-bold text-white flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                             Cadastrar Nova Venda & Lista de Convidados
                         </h2>
-                        <p class="text-xs text-slate-400">Registre o titular, os dados para Nota Fiscal e a lista individual de convidados/acompanhantes para conferência da portaria</p>
+                        <p class="text-xs text-slate-400">Defina a faixa etária individual de cada convidado, escolha a mesa direto na planta oficial (PDF) e configure o pagamento</p>
                     </div>
-                    <span class="text-[11px] font-semibold text-slate-400 bg-slate-900/80 px-3 py-1 rounded-full border border-slate-800">Portaria & Fiscal</span>
+                    <button type="button" onclick="abrirMapaMesas('cadastro')" class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition self-start sm:self-auto">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                        Ver Mapa de Mesas Interativo
+                    </button>
                 </div>
                 
                 <form id="form-venda" class="space-y-5">
+                    <!-- Bloco 1: Titular -->
                     <div class="bg-[#04070f] p-4 rounded-xl border border-slate-800/80 space-y-4">
-                        <span class="text-xs font-bold text-amber-400 uppercase tracking-wider block">1. Dados do Titular / Comprador Principal</span>
+                        <span class="text-xs font-bold text-amber-400 uppercase tracking-wider block">1. Dados do Titular / Comprador Principal (Convidado 1)</span>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-300 mb-1">Nome do Titular *</label>
-                                <input type="text" id="v-nome" required placeholder="Ex: Fernando Ozorio" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition">
+                                <input type="text" id="v-nome" required placeholder="Ex: Fernando Zuchi" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-300 mb-1">CPF do Titular *</label>
@@ -458,53 +547,68 @@
                                 <input type="text" id="v-tel" placeholder="(32) 99999-9999" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">Identificação da Mesa *</label>
-                                <input type="text" id="v-mesa" placeholder="Ex: Mesa 04 / Varanda" required class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition">
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Mesa (Opcional — pode deixar em aberto)</label>
+                                <div class="flex gap-1.5">
+                                    <input type="text" id="v-mesa" placeholder="Em aberto (A definir)" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition">
+                                    <button type="button" onclick="abrirMapaMesas('cadastro')" title="Escolher no Mapa Interativo" class="px-3 py-2.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 border border-amber-500/40 rounded-xl text-xs font-bold shrink-0 transition">
+                                        Mapa
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                             <div class="sm:col-span-2">
                                 <label class="block text-xs font-semibold text-slate-300 mb-1">Endereço Completo (para Nota Fiscal SEFAZ) *</label>
                                 <input type="text" id="v-endereco" required placeholder="Rua, Nº, Bairro, Cidade - UF, CEP" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">Qtd de Convites Comprados *</label>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Ingresso / Faixa do Titular *</label>
+                                <select id="v-titular-lote" onchange="calcularValorTotalVendaForm()" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500 transition">
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Qtd Total de Convites *</label>
                                 <input type="number" id="v-qtd" min="1" max="20" value="1" required onchange="atualizarCamposAcompanhantes()" onkeyup="atualizarCamposAcompanhantes()" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-bold text-amber-400 focus:outline-none focus:border-amber-500 transition">
                             </div>
                         </div>
                     </div>
 
+                    <!-- Bloco 2: Acompanhantes com Classificação Individual -->
                     <div id="container-acompanhantes" class="hidden bg-[#04070f] p-4 rounded-xl border border-purple-500/30 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-purple-400 uppercase tracking-wider block">2. Lista de Acompanhantes (Portaria / Conferência)</span>
-                            <span class="text-[10px] text-slate-400">Preencha o nome e documento de cada acompanhante adicional</span>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                            <span class="text-xs font-bold text-purple-400 uppercase tracking-wider block">2. Lista de Acompanhantes & Classificação Individual</span>
+                            <span class="text-[11px] text-slate-400">Selecione o lote/faixa etária específica de cada acompanhante</span>
                         </div>
                         <div id="lista-acompanhantes-inputs" class="space-y-3"></div>
                     </div>
 
+                    <!-- Bloco 3: Valores e Pagamento -->
                     <div class="bg-[#04070f] p-4 rounded-xl border border-slate-800/80 space-y-4">
-                        <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider block">3. Valores e Pagamento</span>
+                        <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider block">3. Condição de Pagamento & Fechamento</span>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">Categoria / Lote do Ingresso *</label>
-                                <select id="v-lote-select" onchange="calcularValorTotalVendaForm()" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition">
-                                </select>
-                            </div>
-                            <div>
                                 <label class="block text-xs font-semibold text-slate-300 mb-1">Forma de Pagamento *</label>
-                                <select id="v-forma-pgto" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition">
-                                    <option value="Pix">Pix (Instantâneo)</option>
-                                    <option value="Cartão de Crédito">Cartão de Crédito</option>
-                                    <option value="Cartão de Débito">Cartão de Débito</option>
-                                    <option value="Dinheiro">Dinheiro</option>
+                                <select id="v-forma-pgto" onchange="toggleParcelamentoCredito()" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition">
+                                    <option value="Pix">Pix (À vista — Sem acréscimo)</option>
+                                    <option value="Cartão de Crédito">Cartão de Crédito (+10% acréscimo cliente)</option>
+                                    <option value="Cartão de Débito">Cartão de Débito (À vista)</option>
+                                    <option value="Dinheiro">Dinheiro (À vista)</option>
                                 </select>
                             </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">Valor Total Calculado (R$)</label>
-                                <div id="v-valor-total-preview" class="w-full bg-[#060911] border border-amber-500/30 rounded-xl px-3.5 py-2 text-lg font-black text-emerald-400 flex items-center justify-between">
+                            <div id="box-parcelas-credito" class="hidden">
+                                <label class="block text-xs font-semibold text-amber-400 mb-1">Parcelamento no Crédito (c/ +10%) *</label>
+                                <select id="v-parcelas" onchange="calcularValorTotalVendaForm()" class="w-full bg-[#060911] border border-amber-500/40 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-amber-500 transition">
+                                    <option value="1">1x no Cartão de Crédito (+10%)</option>
+                                    <option value="2">2x no Cartão de Crédito (+10%)</option>
+                                    <option value="3">3x no Cartão de Crédito (+10%)</option>
+                                </select>
+                            </div>
+                            <div id="box-total-venda" class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Resumo Financeiro da Compra</label>
+                                <div id="v-valor-total-preview" class="w-full bg-[#060911] border border-amber-500/30 rounded-xl px-4 py-2.5 text-base font-black text-emerald-400 flex flex-wrap items-center justify-between gap-2">
                                     <span>R$ 0,00</span>
-                                    <span class="text-[10px] text-slate-400 font-semibold uppercase">Auto</span>
+                                    <span class="text-[11px] text-slate-400 font-semibold">1 convite</span>
                                 </div>
                             </div>
                         </div>
@@ -519,7 +623,7 @@
                 </form>
             </div>
 
-            <!-- TABELA DE VENDAS -->
+            <!-- TABELA DE VENDAS PERSISTIDAS -->
             <div class="glass-panel p-6 sm:p-8 rounded-2xl space-y-4">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
@@ -527,7 +631,7 @@
                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                             Listagem Oficial de Vendas & Lista de Convidados da Portaria
                         </h3>
-                        <p class="text-xs text-slate-400">Dados persistidos nativamente no navegador da Casa Mirante</p>
+                        <p class="text-xs text-slate-400">Clique na mesa para vincular/alterar pelo mapa interativo ou em "Editar" para atualizar endereço/dados</p>
                     </div>
                     <div id="vendas-total-arrecadado-tabela" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-1.5 rounded-full">
                         Total Arrecadado: R$ 0,00
@@ -538,12 +642,11 @@
                     <table class="w-full text-left text-sm">
                         <thead>
                             <tr class="border-b border-slate-800 text-xs uppercase font-semibold text-slate-400">
-                                <th class="pb-3 px-3">Titular & CPF</th>
-                                <th class="pb-3 px-3">Acompanhantes / Portaria</th>
+                                <th class="pb-3 px-3">Titular & Endereço</th>
+                                <th class="pb-3 px-3">Convidados & Ingressos Individuais</th>
                                 <th class="pb-3 px-3 text-center">Mesa</th>
-                                <th class="pb-3 px-3 text-center">Lote</th>
                                 <th class="pb-3 px-3 text-center">Convites</th>
-                                <th class="pb-3 px-3 text-center">Pgto</th>
+                                <th class="pb-3 px-3 text-center">Pagamento</th>
                                 <th class="pb-3 px-3 text-right">Total (R$)</th>
                                 <th class="pb-3 px-3 text-center">Status NF</th>
                                 <th class="pb-3 px-3 text-center">Ações</th>
@@ -558,7 +661,150 @@
 
     </main>
 
+    <!-- MODAL MAPA INTERATIVO DE MESAS (RENDERIZA PDF OFICIAL VIA PDF.JS + PINOS INTERATIVOS) -->
+    <div id="modal-mapa-mesas" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-5">
+        <div class="bg-[#0b1120] border border-amber-500/30 rounded-3xl w-full max-w-6xl max-h-[94vh] flex flex-col overflow-hidden shadow-2xl">
+            
+            <!-- Header Modal -->
+            <div class="px-5 py-3.5 bg-[#090e1a] border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        Planta Oficial Interativa (PDF) — Casa Mirante
+                    </h3>
+                    <p id="mapa-subtitulo-acao" class="text-xs text-slate-400">Clique sobre uma mesa disponível na planta para selecioná-la</p>
+                </div>
+
+                <!-- Seletor de Andar -->
+                <div class="flex items-center gap-2 bg-[#04070f] p-1 rounded-xl border border-slate-800">
+                    <button type="button" onclick="mudarAndarMapa('pub')" id="btn-andar-pub" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">
+                        Andar Pub (01–53)
+                    </button>
+                    <button type="button" onclick="mudarAndarMapa('restaurante')" id="btn-andar-restaurante" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+                        Andar Restaurante (60–68)
+                    </button>
+                </div>
+
+                <!-- Controles: Carregar PDF Manual, Calibração e Fechar -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition flex items-center gap-1.5" title="Selecione o PDF caso esteja testando localmente sem servidor">
+                        <span>Abrir PDF</span>
+                        <input type="file" id="input-pdf-manual" accept="application/pdf" class="hidden" onchange="carregarPDFManual(event)">
+                    </label>
+                    <button type="button" id="btn-toggle-calibracao" onclick="toggleModoCalibracao()" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/70 text-slate-300 hover:text-white transition">
+                        Ajustar Pinos
+                    </button>
+                    <button type="button" id="btn-copiar-coords" onclick="copiarCoordenadasJSON()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+                        Copiar Coordenadas
+                    </button>
+                    <button type="button" onclick="fecharMapaMesas()" class="text-slate-400 hover:text-white bg-slate-800/70 hover:bg-slate-800 p-2 rounded-xl transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Legenda -->
+            <div class="px-5 py-2 bg-[#060911] border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="flex items-center gap-1.5 text-emerald-400 font-semibold"><span class="w-3 h-3 rounded-full bg-emerald-500 border border-white inline-block"></span> Livre</span>
+                    <span class="flex items-center gap-1.5 text-rose-400 font-semibold"><span class="w-3 h-3 rounded-full bg-rose-600 border border-white inline-block"></span> Ocupada (passe o mouse p/ ver titular)</span>
+                    <span class="flex items-center gap-1.5 text-amber-400 font-semibold"><span class="w-3 h-3 rounded-full bg-amber-400 border border-slate-950 inline-block"></span> Selecionada</span>
+                </div>
+                <span id="aviso-calibracao" class="hidden text-indigo-300 font-semibold">
+                    Modo Ajuste ativo: arraste qualquer número para cima da mesa exata no PDF.
+                </span>
+                <button type="button" onclick="selecionarMesaMapa('')" class="text-xs font-bold text-slate-300 hover:text-amber-400 underline">
+                    Deixar mesa em aberto (A definir)
+                </button>
+            </div>
+
+            <!-- Área da Planta PDF + Camada de Pinos -->
+            <div class="p-3 sm:p-5 overflow-auto custom-scrollbar flex-1 bg-[#050811] flex items-start justify-center">
+                <div id="mapa-canvas-wrapper" class="relative w-full min-w-[820px] max-w-5xl rounded-2xl overflow-hidden border border-slate-700 bg-white shadow-2xl select-none min-h-[420px]">
+                    
+                    <!-- Indicador de carregamento do PDF -->
+                    <div id="mapa-loading" class="p-12 text-center bg-[#0a101d] text-slate-300 space-y-2">
+                        <div class="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                        <p class="text-xs font-semibold text-amber-400">Renderizando planta oficial em PDF...</p>
+                    </div>
+
+                    <!-- Canvas onde o PDF.js desenha o PDF em alta resolução -->
+                    <canvas id="mapa-pdf-canvas" class="w-full h-auto block pointer-events-none hidden"></canvas>
+
+                    <!-- Aviso amigável caso o navegador bloqueie file:// local ou o PDF ainda não esteja em src/ -->
+                    <div id="mapa-pdf-fallback" class="hidden p-10 text-center bg-[#0a101d] text-slate-300 space-y-4">
+                        <p class="text-base font-bold text-amber-400">Não foi possível carregar automaticamente o PDF deste andar</p>
+                        <p class="text-xs text-slate-400 max-w-xl mx-auto leading-relaxed">
+                            Na Vercel (ou servidor web), basta manter os arquivos como <code class="text-white bg-slate-800 px-1.5 py-0.5 rounded">src/MAPA DE MESAS 01_3.pdf</code> e <code class="text-white bg-slate-800 px-1.5 py-0.5 rounded">src/MAPA DE MESAS 02_3.pdf</code>.<br>
+                            Se você abriu o <code class="text-white">index.html</code> direto do computador (<code class="text-slate-300">file://</code>), clique no botão abaixo para selecionar o PDF:
+                        </p>
+                        <div>
+                            <label class="cursor-pointer inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20">
+                                <span>Selecionar Arquivo PDF Agora</span>
+                                <input type="file" accept="application/pdf" class="hidden" onchange="carregarPDFManual(event)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Camada de Pinos das Mesas -->
+                    <div id="mapa-pinos-layer" class="absolute inset-0"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EDITAR VENDA (ENDEREÇO, MESA, DADOS) -->
+    <div id="modal-editar-venda" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-[#0b1120] border border-amber-500/30 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 bg-[#090e1a] border-b border-slate-800 flex items-center justify-between">
+                <h3 class="text-base font-black text-white">Editar Reserva & Vincular Mesa</h3>
+                <button type="button" onclick="fecharModalEditar()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800/70">✕</button>
+            </div>
+            <form id="form-editar-venda" class="p-6 space-y-4">
+                <input type="hidden" id="edit-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Nome do Titular *</label>
+                        <input type="text" id="edit-nome" required class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">CPF do Titular *</label>
+                        <input type="text" id="edit-cpf" required oninput="mascaraCPF(this)" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Telefone / WhatsApp</label>
+                        <input type="text" id="edit-tel" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Mesa Vinculada</label>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="edit-mesa" placeholder="Em aberto (A definir)" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none">
+                            <button type="button" onclick="abrirMapaMesas('edicao')" class="px-3 py-2 bg-amber-500/20 text-amber-400 border border-amber-500/40 rounded-xl text-xs font-bold shrink-0">Mapa</button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Endereço Completo (SEFAZ) *</label>
+                    <input type="text" id="edit-endereco" required class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none">
+                </div>
+                <div class="pt-3 flex justify-end gap-3 border-t border-slate-800">
+                    <button type="button" onclick="fecharModalEditar()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-slate-800/60">Cancelar</button>
+                    <button type="submit" class="px-6 py-2 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-400 text-slate-950 transition">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPT PRINCIPAL -->
     <script>
+        // Configura worker do PDF.js
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        // 1. DADOS PADRÃO F&B
         const defaultInsumos = [
             { cat: "Mesa de Frios", nome: "Parmesão", qtd: 0.020, und: "Kg", preco: 41.90 },
             { cat: "Mesa de Frios", nome: "Mussarela", qtd: 0.020, und: "Kg", preco: 34.90 },
@@ -618,48 +864,103 @@
             { cat: "Bebidas Open Bar", nome: "Água Mineral / c/ Gás (500ml)", qtd: 1.5, und: "Garrafa", preco: 2.15 }
         ];
 
+        // 2. CUSTOS FIXOS
         const defaultFixos = [
             { item: "Atração Musical", desc: "Banda BASF + DJ completo com som/luz", qtd: 1, preco: 4300.00 },
             { item: "Infraestrutura", desc: "Locação de Tenda Coberta externa", qtd: 1, preco: 0.00 },
             { item: "Equipe Freela Evento", desc: "Profissionais (Salão, Cozinha e Garden)", qtd: 16, preco: 130.00 },
             { item: "Espaço Kids", desc: "Recreadoras Clube da Tia Lú", qtd: 2, preco: 300.00 },
             { item: "Direitos Autorais", desc: "ECAD - Licença Músicas", qtd: 1, preco: 900.00 },
-            { item: "Decoração & Cenografia", desc: "Ambientação Casa Mirante", qtd: 1, preco: 1000.00 }
+            { item: "Decoração & Cenografia", desc: "Ambientação Casa Mirante", qtd: 1, preco: 1000.00 },
+            { item: "Marketing / Tráfego Pago", desc: "Campanhas patrocinadas, impulsionamento e divulgação Réveillon", qtd: 1, preco: 0.00 }
         ];
 
-        // ESTRUTURA ATUALIZADA COM TODAS AS FAIXAS ETÁRIAS PARA TODOS OS LOTES!
+        // 3. LOTES E FAIXAS ETÁRIAS
         const defaultLotes = [
-            // Lote Relâmpago (Base Adulto R$ 420)
             { categoria: "Adulto", lote: "Lote Relâmpago", preco: 420.00, qtd: 0 },
             { categoria: "Jovens (10 a 17 anos - 80%)", lote: "Relâmpago (10-17 anos)", preco: 336.00, qtd: 0 },
             { categoria: "Crianças (6 a 10 anos - 60%)", lote: "Relâmpago (6-10 anos)", preco: 252.00, qtd: 0 },
             { categoria: "Crianças (3 a 6 anos)", lote: "Relâmpago (3-6 anos)", preco: 50.00, qtd: 0 },
 
-            // 2º Lote (Base Adulto R$ 450)
             { categoria: "Adulto", lote: "2º Lote", preco: 450.00, qtd: 0 },
             { categoria: "Jovens (10 a 17 anos - 80%)", lote: "2º Lote (10-17 anos)", preco: 360.00, qtd: 0 },
             { categoria: "Crianças (6 a 10 anos - 60%)", lote: "2º Lote (6-10 anos)", preco: 270.00, qtd: 0 },
             { categoria: "Crianças (3 a 6 anos)", lote: "2º Lote (3-6 anos)", preco: 50.00, qtd: 0 },
 
-            // 3º Lote (Base Adulto R$ 480)
             { categoria: "Adulto", lote: "3º Lote", preco: 480.00, qtd: 0 },
             { categoria: "Jovens (10 a 17 anos - 80%)", lote: "3º Lote (10-17 anos)", preco: 384.00, qtd: 0 },
             { categoria: "Crianças (6 a 10 anos - 60%)", lote: "3º Lote (6-10 anos)", preco: 288.00, qtd: 0 },
             { categoria: "Crianças (3 a 6 anos)", lote: "3º Lote (3-6 anos)", preco: 50.00, qtd: 0 },
 
-            // Último Lote (Base Adulto R$ 550)
             { categoria: "Adulto", lote: "Último Lote", preco: 550.00, qtd: 0 },
             { categoria: "Jovens (10 a 17 anos - 80%)", lote: "Último Lote (10-17 anos)", preco: 440.00, qtd: 0 },
             { categoria: "Crianças (6 a 10 anos - 60%)", lote: "Último Lote (6-10 anos)", preco: 330.00, qtd: 0 },
             { categoria: "Crianças (3 a 6 anos)", lote: "Último Lote (3-6 anos)", preco: 50.00, qtd: 0 },
 
-            // Gratuito
             { categoria: "Crianças (até 3 anos)", lote: "Gratuito (Até 3 anos)", preco: 0.00, qtd: 0 }
         ];
 
+        // 4. COORDENADAS PERCENTUAIS (%) SOBRE AS PLANTAS OFICIAIS (MAPA 01 E MAPA 02)
+        const defaultCoordenadasMesas = {
+            pub: [
+                { num: "41", lug: 4, x: 65.1, y: 15.8 },
+                { num: "45", lug: 2, x: 69.2, y: 15.3 },
+                { num: "46", lug: 2, x: 73.1, y: 15.3 },
+                { num: "49", lug: 4, x: 77.2, y: 15.9 },
+                { num: "40", lug: 8, x: 65.1, y: 24.3 },
+                { num: "44", lug: 2, x: 71.1, y: 21.4 },
+                { num: "43", lug: 2, x: 71.1, y: 24.8 },
+                { num: "42", lug: 2, x: 71.1, y: 28.2 },
+                { num: "48", lug: 2, x: 77.2, y: 21.9 },
+                { num: "47", lug: 2, x: 77.2, y: 26.8 },
+                { num: "01", lug: 4, x: 45.4, y: 31.0 },
+                { num: "02", lug: 4, x: 50.1, y: 31.0 },
+                { num: "03", lug: 4, x: 54.3, y: 31.8 },
+                { num: "04", lug: 2, x: 57.6, y: 30.9 },
+                { num: "05", lug: 2, x: 61.3, y: 30.9 },
+                { num: "06", lug: 4, x: 42.1, y: 36.1 },
+                { num: "07", lug: 4, x: 47.6, y: 35.3 },
+                { num: "08", lug: 6, x: 54.3, y: 37.8 },
+                { num: "10", lug: 4, x: 45.4, y: 39.0 },
+                { num: "11", lug: 4, x: 50.1, y: 39.0 },
+                { num: "12", lug: 4, x: 42.1, y: 43.3 },
+                { num: "13", lug: 4, x: 47.6, y: 42.6 },
+                { num: "14", lug: 6, x: 54.3, y: 44.6 },
+                { num: "15", lug: 4, x: 45.4, y: 46.6 },
+                { num: "16", lug: 4, x: 50.1, y: 46.6 },
+                { num: "31", lug: 4, x: 64.8, y: 32.6 },
+                { num: "33", lug: 6, x: 76.2, y: 32.0 },
+                { num: "53", lug: 6, x: 85.9, y: 32.6 },
+                { num: "09", lug: 6, x: 61.3, y: 39.1 },
+                { num: "30", lug: 6, x: 64.8, y: 39.1 },
+                { num: "32", lug: 6, x: 76.2, y: 39.1 },
+                { num: "51", lug: 6, x: 80.7, y: 39.1 },
+                { num: "52", lug: 2, x: 88.4, y: 39.2 },
+                { num: "50", lug: 2, x: 84.7, y: 45.4 },
+                { num: "17", lug: 4, x: 62.0, y: 47.6 },
+                { num: "18", lug: 8, x: 59.6, y: 54.8 },
+                { num: "19", lug: 2, x: 49.0, y: 71.2 },
+                { num: "20", lug: 2, x: 49.0, y: 78.6 },
+                { num: "21", lug: 2, x: 49.0, y: 85.9 }
+            ],
+            restaurante: [
+                { num: "60", lug: 2, x: 40.7, y: 28.2 },
+                { num: "61", lug: 2, x: 46.6, y: 28.2 },
+                { num: "62", lug: 2, x: 52.3, y: 28.2 },
+                { num: "63", lug: 4, x: 57.8, y: 28.2 },
+                { num: "64", lug: 4, x: 43.6, y: 36.4 },
+                { num: "65", lug: 4, x: 53.9, y: 37.5 },
+                { num: "66", lug: 6, x: 41.2, y: 48.6 },
+                { num: "67", lug: 4, x: 57.3, y: 47.1 },
+                { num: "68", lug: 4, x: 57.3, y: 55.3 }
+            ]
+        };
+
+        // CARREGAMENTO DO ESTADO
         let dadosInsumos = defaultInsumos;
-        let dadosFixos = defaultFixos;
+        let dadosFixos = JSON.parse(JSON.stringify(defaultFixos));
         let dadosLotes = JSON.parse(JSON.stringify(defaultLotes));
+        let coordenadasMesas = JSON.parse(JSON.stringify(defaultCoordenadasMesas));
         let listaVendas = [];
 
         try {
@@ -667,10 +968,23 @@
             if (rawInsumos) dadosInsumos = JSON.parse(rawInsumos);
 
             const rawFixos = localStorage.getItem('cm_fixos');
-            if (rawFixos) dadosFixos = JSON.parse(rawFixos);
+            if (rawFixos) {
+                dadosFixos = JSON.parse(rawFixos);
+                if (!dadosFixos.some(f => f.item.toLowerCase().includes("marketing"))) {
+                    dadosFixos.push({
+                        item: "Marketing / Tráfego Pago",
+                        desc: "Campanhas patrocinadas, impulsionamento e divulgação Réveillon",
+                        qtd: 1,
+                        preco: 0.00
+                    });
+                }
+            }
 
             const rawVendas = localStorage.getItem('cm_vendas');
             if (rawVendas) listaVendas = JSON.parse(rawVendas);
+
+            const rawCoords = localStorage.getItem('cm_mapa_coords_v2');
+            if (rawCoords) coordenadasMesas = JSON.parse(rawCoords);
 
             const rawLotes = localStorage.getItem('cm_lotes');
             if (rawLotes) {
@@ -688,15 +1002,132 @@
             console.warn("Erro ao carregar localStorage", e);
         }
 
-        function salvarDados() {
+        // ==========================================
+        // CONEXÃO SUPABASE (SINCRONIZAÇÃO EM NUVEM)
+        // ==========================================
+        const SUPABASE_URL = "https://tcrullscobytrhfgrdcn.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable__cDKGMVyF6tgdPsuX6SDZQ_-XDhrmSo";
+        const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+        function atualizarBadgeBanco(status, texto) {
+            const badge = document.getElementById('db-status-badge');
+            if (!badge) return;
+            const estilos = {
+                ok: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+                sync: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+                erro: 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+            };
+            badge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full border ${estilos[status] || estilos.sync}`;
+            badge.innerText = texto;
+        }
+
+        async function salvarDados(vendaEspecifica = null) {
+            // 1. Mantém backup imediato no navegador
             try {
                 localStorage.setItem('cm_insumos', JSON.stringify(dadosInsumos));
                 localStorage.setItem('cm_fixos', JSON.stringify(dadosFixos));
                 localStorage.setItem('cm_lotes', JSON.stringify(dadosLotes));
                 localStorage.setItem('cm_vendas', JSON.stringify(listaVendas));
+                localStorage.setItem('cm_mapa_coords_v2', JSON.stringify(coordenadasMesas));
             } catch(e) {
                 console.error("Erro ao salvar no localStorage", e);
             }
+
+            if (!sb || SUPABASE_URL.includes("SEU-PROJETO")) {
+                atualizarBadgeBanco('erro', 'Local (Configure Supabase)');
+                return;
+            }
+
+            atualizarBadgeBanco('sync', 'Salvando...');
+            try {
+                // Salva configurações gerais
+                const configs = [
+                    { chave: 'insumos', dados: dadosInsumos, updated_at: new Date().toISOString() },
+                    { chave: 'fixos', dados: dadosFixos, updated_at: new Date().toISOString() },
+                    { chave: 'lotes', dados: dadosLotes, updated_at: new Date().toISOString() },
+                    { chave: 'mapa_coords', dados: coordenadasMesas, updated_at: new Date().toISOString() }
+                ];
+                const { error: errCfg } = await sb.from('reveillon_config').upsert(configs, { onConflict: 'chave' });
+                if (errCfg) throw errCfg;
+
+                // Se foi passada uma venda específica (nova ou editada), salva só ela
+                if (vendaEspecifica) {
+                    const { error: errVenda } = await sb.from('reveillon_vendas').upsert({
+                        id: vendaEspecifica.id,
+                        dados: vendaEspecifica
+                    }, { onConflict: 'id' });
+                    if (errVenda) throw errVenda;
+                } else if (listaVendas.length > 0) {
+                    // Sincroniza todas as vendas existentes
+                    const rowsVendas = listaVendas.map(v => ({ id: v.id, dados: v }));
+                    const { error: errVendas } = await sb.from('reveillon_vendas').upsert(rowsVendas, { onConflict: 'id' });
+                    if (errVendas) throw errVendas;
+                }
+
+                atualizarBadgeBanco('ok', 'Nuvem Sincronizada');
+            } catch (err) {
+                console.error("Erro Supabase:", err);
+                atualizarBadgeBanco('erro', 'Offline (Salvo Local)');
+            }
+        }
+
+        async function carregarDadosSupabase() {
+            if (!sb || SUPABASE_URL.includes("SEU-PROJETO")) {
+                atualizarBadgeBanco('erro', 'Modo Local');
+                return;
+            }
+
+            atualizarBadgeBanco('sync', 'Sincronizando...');
+            try {
+                const { data: cfgData, error: errCfg } = await sb.from('reveillon_config').select('*');
+                if (errCfg) throw errCfg;
+
+                if (cfgData && cfgData.length > 0) {
+                    cfgData.forEach(row => {
+                        if (row.chave === 'insumos') dadosInsumos = row.dados;
+                        if (row.chave === 'fixos') dadosFixos = row.dados;
+                        if (row.chave === 'lotes') dadosLotes = row.dados;
+                        if (row.chave === 'mapa_coords') coordenadasMesas = row.dados;
+                    });
+                } else {
+                    // Primeira vez conectando: sobe os dados atuais para o banco
+                    await salvarDados();
+                }
+
+                const { data: vendasData, error: errVendas } = await sb
+                    .from('reveillon_vendas')
+                    .select('*')
+                    .order('id', { ascending: true });
+                if (errVendas) throw errVendas;
+
+                if (vendasData && vendasData.length > 0) {
+                    listaVendas = vendasData.map(row => row.dados);
+                } else if (listaVendas.length > 0) {
+                    // Migra vendas que estavam só no navegador para o Supabase
+                    await salvarDados();
+                }
+
+                // Atualiza cache local e re-renderiza tudo
+                localStorage.setItem('cm_insumos', JSON.stringify(dadosInsumos));
+                localStorage.setItem('cm_fixos', JSON.stringify(dadosFixos));
+                localStorage.setItem('cm_lotes', JSON.stringify(dadosLotes));
+                localStorage.setItem('cm_vendas', JSON.stringify(listaVendas));
+                localStorage.setItem('cm_mapa_coords_v2', JSON.stringify(coordenadasMesas));
+
+                renderAll();
+                atualizarBadgeBanco('ok', 'Nuvem Sincronizada');
+            } catch (err) {
+                console.error("Falha ao buscar do Supabase:", err);
+                atualizarBadgeBanco('erro', 'Erro de Conexão');
+            }
+        }
+
+        // Escuta atualizações em tempo real de outros dispositivos
+        if (sb && !SUPABASE_URL.includes("SEU-PROJETO")) {
+            sb.channel('reveillon-realtime')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'reveillon_vendas' }, () => carregarDadosSupabase())
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'reveillon_config' }, () => carregarDadosSupabase())
+                .subscribe();
         }
 
         function switchTab(tabId) {
@@ -723,6 +1154,16 @@
             let total = 0;
             dadosFixos.forEach(item => { total += (item.qtd * item.preco); });
             return total;
+        }
+
+        function calcularMetricasBreakeven() {
+            const custoFBUnit = calcularCustoFBUnitario();
+            const custosFixosTotais = calcularCustosFixosTotais();
+            const precoMedioAdulto = 450;
+            const recLiqMedia = precoMedioAdulto * (1 - 0.0865);
+            const margemUnitMedia = recLiqMedia - custoFBUnit;
+            const breakevenAdultos = margemUnitMedia > 0 ? Math.ceil(custosFixosTotais / margemUnitMedia) : 0;
+            return { custoFBUnit, custosFixosTotais, margemUnitMedia, breakevenAdultos };
         }
 
         function renderFB() {
@@ -757,17 +1198,57 @@
             renderAll();
         }
 
+        function toggleFormNovoFixo() {
+            document.getElementById('box-novo-fixo').classList.toggle('hidden');
+        }
+
+        document.getElementById('form-novo-fixo').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const item = document.getElementById('nf-item').value.trim();
+            const desc = document.getElementById('nf-desc').value.trim() || "Custo adicional do evento";
+            const qtd = parseInt(document.getElementById('nf-qtd').value) || 1;
+            const preco = parseFloat(document.getElementById('nf-preco').value) || 0;
+            if (!item) return;
+
+            dadosFixos.push({ item, desc, qtd, preco, custom: true });
+            salvarDados();
+
+            document.getElementById('nf-item').value = '';
+            document.getElementById('nf-desc').value = '';
+            document.getElementById('nf-qtd').value = '1';
+            document.getElementById('nf-preco').value = '';
+            document.getElementById('box-novo-fixo').classList.add('hidden');
+            renderAll();
+        });
+
+        function removerItemFixo(index) {
+            dadosFixos.splice(index, 1);
+            salvarDados();
+            renderAll();
+        }
+
         function renderFixos() {
             const tbody = document.getElementById('tabela-fixos-body');
             tbody.innerHTML = '';
-            let totalFixos = 0;
+            const totalFixos = calcularCustosFixosTotais();
+            const { custosFixosTotais, margemUnitMedia, breakevenAdultos } = calcularMetricasBreakeven();
+
+            let maiorItem = { item: "—", subtotal: 0 };
 
             dadosFixos.forEach((item, index) => {
                 let subtotal = item.qtd * item.preco;
-                totalFixos += subtotal;
+                if (subtotal > maiorItem.subtotal) {
+                    maiorItem = { item: item.item, subtotal };
+                }
+                const pctDoFixo = totalFixos > 0 ? (subtotal / totalFixos) * 100 : 0;
+                const isMarketing = item.item.toLowerCase().includes("marketing");
+
                 tbody.innerHTML += `
-                    <tr class="hover:bg-slate-800/40 transition">
-                        <td class="py-3 px-3 font-bold text-white">${item.item}</td>
+                    <tr class="hover:bg-slate-800/40 transition ${isMarketing ? 'bg-amber-500/5' : ''}">
+                        <td class="py-3 px-3 font-bold text-white flex items-center gap-2">
+                            ${item.item}
+                            ${isMarketing ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">Marketing</span>' : ''}
+                        </td>
                         <td class="py-3 px-3 text-slate-400 text-xs">${item.desc}</td>
                         <td class="py-3 px-3 text-center">
                             <input type="number" value="${item.qtd}" min="0" onchange="atualizarQtdFixo(${index}, this.value)" class="w-16 bg-[#060911] border border-slate-800 rounded-lg px-2 py-1 text-center font-bold text-white focus:outline-none focus:border-amber-500">
@@ -776,11 +1257,41 @@
                             <input type="number" step="0.01" value="${item.preco.toFixed(2)}" onchange="atualizarPrecoFixo(${index}, this.value)" class="w-28 bg-[#060911] border border-slate-800 rounded-lg px-2.5 py-1 text-right text-amber-400 font-bold text-sm focus:outline-none focus:border-amber-500">
                         </td>
                         <td class="py-3 px-3 text-right font-bold text-emerald-400">R$ ${subtotal.toFixed(2)}</td>
+                        <td class="py-3 px-3 text-right text-xs font-semibold text-slate-400">${pctDoFixo.toFixed(1)}%</td>
+                        <td class="py-3 px-2 text-center">
+                            ${item.custom ? `<button type="button" onclick="removerItemFixo(${index})" title="Remover item" class="text-rose-400 hover:text-rose-300 text-xs font-bold px-2 py-1 rounded bg-rose-500/10">✕</button>` : ''}
+                        </td>
                     </tr>
                 `;
             });
 
             document.getElementById('total-fixos-badge').innerText = `R$ ${totalFixos.toFixed(2)}`;
+
+            // Atualiza Cards Estratégicos da Aba Custos Fixos
+            document.getElementById('fixos-card-total').innerText = `R$ ${totalFixos.toFixed(2)}`;
+            const ativosCount = dadosFixos.filter(f => (f.qtd * f.preco) > 0).length;
+            document.getElementById('fixos-card-itens-sub').innerText = `${ativosCount} de ${dadosFixos.length} itens com custo ativo`;
+
+            document.getElementById('fixos-card-breakeven').innerText = `${breakevenAdultos} Adultos`;
+            document.getElementById('fixos-card-breakeven-sub').innerText = `Do ${breakevenAdultos + 1}º em diante é lucro (Margem R$ ${margemUnitMedia.toFixed(2)}/un)`;
+
+            let totalAdultosSimulados = 0;
+            dadosLotes.forEach(l => { if (l.categoria === "Adulto") totalAdultosSimulados += l.qtd; });
+            const rateioMeta100 = custosFixosTotais / 100;
+            if (totalAdultosSimulados > 0) {
+                const rateioSimulado = custosFixosTotais / totalAdultosSimulados;
+                document.getElementById('fixos-card-rateio').innerText = `R$ ${rateioSimulado.toFixed(2)} / adulto`;
+                document.getElementById('fixos-card-rateio-sub').innerText = `Simulado (${totalAdultosSimulados} ad.) | Meta 100: R$ ${rateioMeta100.toFixed(2)}`;
+            } else {
+                document.getElementById('fixos-card-rateio').innerText = `R$ ${rateioMeta100.toFixed(2)} / adulto`;
+                document.getElementById('fixos-card-rateio-sub').innerText = `Projeção base 100 adultos (Meta ideal)`;
+            }
+
+            const pctMaior = totalFixos > 0 ? (maiorItem.subtotal / totalFixos) * 100 : 0;
+            document.getElementById('fixos-card-maior').innerText = maiorItem.subtotal > 0 ? maiorItem.item : "Nenhum custo ativo";
+            document.getElementById('fixos-card-maior-sub').innerText = maiorItem.subtotal > 0
+                ? `R$ ${maiorItem.subtotal.toFixed(2)} (${pctMaior.toFixed(1)}% do total)`
+                : `R$ 0,00`;
         }
 
         function atualizarPrecoFixo(index, val) {
@@ -827,18 +1338,12 @@
                 `;
             });
 
+            const { custoFBUnit, custosFixosTotais, breakevenAdultos } = calcularMetricasBreakeven();
             let deducoes = recBrutaTotal * 0.0865;
             let recLiq = recBrutaTotal - deducoes;
-            let custoFBUnit = calcularCustoFBUnitario();
             let custoFBTotal = totalAdultos * custoFBUnit;
             let margemContrib = recLiq - custoFBTotal;
-            let custosFixosTotais = calcularCustosFixosTotais();
             let lucroLiquidoFinal = margemContrib - custosFixosTotais;
-
-            let precoMedioAdulto = 450; 
-            let recLiqMedia = precoMedioAdulto * (1 - 0.0865);
-            let margemUnitMedia = recLiqMedia - custoFBUnit;
-            let breakevenAdultos = Math.ceil(custosFixosTotais / margemUnitMedia);
 
             document.getElementById('card-faturamento').innerText = `R$ ${recBrutaTotal.toFixed(2)}`;
             document.getElementById('card-impostos').innerText = `R$ ${deducoes.toFixed(2)}`;
@@ -885,7 +1390,6 @@
 
         function renderVisualizacaoNativa(recBruta, custoFB, custosFixos, lucro, custoFBUnit, rateioFixoUnit) {
             let total = recBruta > 0 ? recBruta : 1;
-            
             let pctFB = (custoFB / total) * 100;
             let pctFixo = (custosFixos / total) * 100;
             let pctLucro = lucro > 0 ? (lucro / total) * 100 : 0;
@@ -935,6 +1439,26 @@
             });
         }
 
+        // ==========================================
+        // CONTROLE DE VENDAS, INGRESSO INDIVIDUAL E CRÉDITO +10%
+        // ==========================================
+
+        function gerarOptionsLotesHTML(selectedValue = "") {
+            return dadosLotes.map(l => {
+                const val = `${l.lote}|${l.preco}|${l.categoria}`;
+                const isSelected = val === selectedValue ? 'selected' : '';
+                return `<option value="${val}" ${isSelected}>${l.lote} — R$ ${l.preco.toFixed(2)}</option>`;
+            }).join('');
+        }
+
+        function popularSelectLotesVendas() {
+            const selectTitular = document.getElementById('v-titular-lote');
+            if (!selectTitular) return;
+            const prevVal = selectTitular.value;
+            selectTitular.innerHTML = gerarOptionsLotesHTML(prevVal);
+            calcularValorTotalVendaForm();
+        }
+
         function mascaraCPF(input) {
             let value = input.value.replace(/\D/g, "");
             if (value.length > 11) value = value.slice(0, 11);
@@ -944,14 +1468,21 @@
             input.value = value;
         }
 
-        function popularSelectLotesVendas() {
-            const select = document.getElementById('v-lote-select');
-            if (!select) return;
-            select.innerHTML = '';
-            
-            dadosLotes.forEach(l => {
-                select.innerHTML += `<option value="${l.lote}|${l.preco}">${l.lote} (${l.categoria}) - R$ ${l.preco.toFixed(2)}</option>`;
-            });
+        function toggleParcelamentoCredito() {
+            const formaPgto = document.getElementById('v-forma-pgto').value;
+            const boxParcelas = document.getElementById('box-parcelas-credito');
+            const boxTotal = document.getElementById('box-total-venda');
+
+            if (formaPgto === 'Cartão de Crédito') {
+                boxParcelas.classList.remove('hidden');
+                boxTotal.classList.remove('sm:col-span-2');
+                boxTotal.classList.add('sm:col-span-1');
+            } else {
+                boxParcelas.classList.add('hidden');
+                boxTotal.classList.remove('sm:col-span-1');
+                boxTotal.classList.add('sm:col-span-2');
+            }
+            calcularValorTotalVendaForm();
         }
 
         function atualizarCamposAcompanhantes() {
@@ -959,19 +1490,34 @@
             const container = document.getElementById('container-acompanhantes');
             const inputsDiv = document.getElementById('lista-acompanhantes-inputs');
 
+            const existingNomes = Array.from(document.querySelectorAll('.v-acomp-nome')).map(el => el.value);
+            const existingDocs = Array.from(document.querySelectorAll('.v-acomp-doc')).map(el => el.value);
+            const existingLotes = Array.from(document.querySelectorAll('.v-acomp-lote')).map(el => el.value);
+
             if (qtd > 1) {
                 container.classList.remove('hidden');
                 let html = '';
                 for (let i = 2; i <= qtd; i++) {
+                    const idx = i - 2;
+                    const nomeVal = existingNomes[idx] || '';
+                    const docVal = existingDocs[idx] || '';
+                    const loteVal = existingLotes[idx] || '';
+
                     html += `
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#060911] p-3 rounded-lg border border-slate-800/80">
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nome Acompanhante ${i} *</label>
-                                <input type="text" class="v-acomp-nome w-full bg-[#04070f] border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500" required placeholder="Nome completo do convidado ${i}">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-[#060911] p-3 rounded-xl border border-slate-800/80 items-end">
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nome Convidado ${i} *</label>
+                                <input type="text" value="${nomeVal}" class="v-acomp-nome w-full bg-[#04070f] border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" required placeholder="Nome completo">
                             </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-400 mb-1">CPF ou Documento (RG) ${i} *</label>
-                                <input type="text" class="v-acomp-doc w-full bg-[#04070f] border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500" required placeholder="CPF/RG para lista da portaria">
+                            <div class="sm:col-span-3">
+                                <label class="block text-[11px] font-semibold text-slate-400 mb-1">CPF / Documento ${i} *</label>
+                                <input type="text" value="${docVal}" oninput="mascaraCPF(this)" class="v-acomp-doc w-full bg-[#04070f] border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" required placeholder="000.000.000-00">
+                            </div>
+                            <div class="sm:col-span-5">
+                                <label class="block text-[11px] font-semibold text-purple-300 mb-1">Classificação / Lote do Convidado ${i} *</label>
+                                <select onchange="calcularValorTotalVendaForm()" class="v-acomp-lote w-full bg-[#04070f] border border-purple-500/30 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
+                                    ${gerarOptionsLotesHTML(loteVal)}
+                                </select>
                             </div>
                         </div>
                     `;
@@ -986,18 +1532,351 @@
         }
 
         function calcularValorTotalVendaForm() {
-            const loteSelect = document.getElementById('v-lote-select').value;
-            const qtd = parseInt(document.getElementById('v-qtd').value) || 1;
-            if (!loteSelect) return;
-            const [loteText, valorStr] = loteSelect.split('|');
-            const valorUnit = parseFloat(valorStr) || 0;
-            const total = valorUnit * qtd;
+            const titularSelect = document.getElementById('v-titular-lote');
+            if (!titularSelect || !titularSelect.value) return;
+
+            let subtotalIngressos = 0;
+            const [, valorTitularStr] = titularSelect.value.split('|');
+            subtotalIngressos += parseFloat(valorTitularStr) || 0;
+
+            const acompSelects = document.querySelectorAll('.v-acomp-lote');
+            acompSelects.forEach(sel => {
+                const [, valStr] = sel.value.split('|');
+                subtotalIngressos += parseFloat(valStr) || 0;
+            });
+
+            const qtdTotal = 1 + acompSelects.length;
+            const formaPgto = document.getElementById('v-forma-pgto').value;
+            const parcelas = parseInt(document.getElementById('v-parcelas').value) || 1;
+
+            let valorFinal = subtotalIngressos;
+            let detalheTexto = `${qtdTotal} convite(s) • Base R$ ${subtotalIngressos.toFixed(2)}`;
+
+            if (formaPgto === 'Cartão de Crédito') {
+                const acrescimo = subtotalIngressos * 0.10;
+                valorFinal = subtotalIngressos + acrescimo;
+                const valorParcela = valorFinal / parcelas;
+                detalheTexto = `${parcelas}x de R$ ${valorParcela.toFixed(2)} (Base R$ ${subtotalIngressos.toFixed(2)} + 10% R$ ${acrescimo.toFixed(2)})`;
+            }
 
             document.getElementById('v-valor-total-preview').innerHTML = `
-                <span>R$ ${total.toFixed(2)}</span>
-                <span class="text-[10px] text-slate-400 font-semibold uppercase">(${qtd}x R$ ${valorUnit.toFixed(2)})</span>
+                <span class="text-lg font-black text-emerald-400">R$ ${valorFinal.toFixed(2)}</span>
+                <span class="text-[11px] text-amber-300 font-semibold">${detalheTexto}</span>
             `;
         }
+
+        // ==========================================
+        // MAPA INTERATIVO SOBRE AS PLANTAS PDF OFICIAIS (PDF.JS)
+        // ==========================================
+        let modoMapaAtual = 'cadastro';
+        let vendaIdParaVincularMesa = null;
+        let andarMapaAtual = 'pub'; // 'pub' | 'restaurante'
+        let modoCalibracaoAtivo = false;
+        let pinoArrastandoNum = null;
+        const pdfBuffersManuais = { pub: null, restaurante: null };
+
+        const caminhosCandidatosPDF = {
+            pub: [
+                'src/MAPA DE MESAS 01_3.pdf',
+                'MAPA DE MESAS 01_3.pdf',
+                'src/mapa-pub.pdf',
+                'mapa-pub.pdf',
+                'src/MAPA DE MESAS 01.pdf',
+                'MAPA DE MESAS 01.pdf'
+            ],
+            restaurante: [
+                'src/MAPA DE MESAS 02_3.pdf',
+                'MAPA DE MESAS 02_3.pdf',
+                'src/mapa-restaurante.pdf',
+                'mapa-restaurante.pdf',
+                'src/MAPA DE MESAS 02.pdf',
+                'MAPA DE MESAS 02.pdf'
+            ]
+        };
+
+        async function renderizarPDFNoCanvas(pdfSource) {
+            const canvas = document.getElementById('mapa-pdf-canvas');
+            const loadingEl = document.getElementById('mapa-loading');
+            const fallbackEl = document.getElementById('mapa-pdf-fallback');
+
+            const loadingTask = pdfjsLib.getDocument(pdfSource);
+            const pdf = await loadingTask.promise;
+            const page = await pdf.getPage(1);
+
+            const scale = 2.0; // Alta definição
+            const viewport = page.getViewport({ scale });
+            const context = canvas.getContext('2d');
+
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+
+            await page.render({ canvasContext: context, viewport }).promise;
+
+            loadingEl.classList.add('hidden');
+            fallbackEl.classList.add('hidden');
+            canvas.classList.remove('hidden');
+            renderizarPlantaMesas();
+        }
+
+        async function carregarPlantaPDF(andar) {
+            const canvas = document.getElementById('mapa-pdf-canvas');
+            const loadingEl = document.getElementById('mapa-loading');
+            const fallbackEl = document.getElementById('mapa-pdf-fallback');
+
+            canvas.classList.add('hidden');
+            fallbackEl.classList.add('hidden');
+            loadingEl.classList.remove('hidden');
+
+            // 1. Se o usuário já carregou um PDF manualmente nesta sessão para este andar, usa ele direto
+            if (pdfBuffersManuais[andar]) {
+                try {
+                    await renderizarPDFNoCanvas({ data: pdfBuffersManuais[andar].slice(0) });
+                    return;
+                } catch (err) {
+                    console.warn("Erro ao re-renderizar PDF manual:", err);
+                }
+            }
+
+            // 2. Tenta carregar automaticamente dos caminhos esperados no projeto (Vercel / servidor local)
+            const candidatos = caminhosCandidatosPDF[andar] || [];
+            for (const path of candidatos) {
+                try {
+                    const urlCodificada = encodeURI(path);
+                    await renderizarPDFNoCanvas(urlCodificada);
+                    return; // Sucesso!
+                } catch (err) {
+                    // Tenta o próximo caminho candidato
+                }
+            }
+
+            // 3. Se nenhum caminho respondeu (ex: abertura direta file:// sem servidor), exibe botão para abrir PDF local
+            loadingEl.classList.add('hidden');
+            fallbackEl.classList.remove('hidden');
+            renderizarPlantaMesas();
+        }
+
+        function carregarPDFManual(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const buffer = e.target.result;
+                pdfBuffersManuais[andarMapaAtual] = buffer;
+                try {
+                    await renderizarPDFNoCanvas({ data: buffer.slice(0) });
+                } catch (err) {
+                    alert("Não foi possível ler este arquivo PDF. Verifique se o arquivo não está corrompido.");
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            event.target.value = '';
+        }
+
+        function getMapaMesasOcupadas() {
+            const ocupadas = {};
+            listaVendas.forEach(v => {
+                if (v.mesa && v.mesa !== 'A definir' && v.mesa.trim() !== '') {
+                    const matchNum = v.mesa.match(/\d+/);
+                    const chave = matchNum ? matchNum[0].padStart(2, '0') : v.mesa.trim();
+                    ocupadas[chave] = {
+                        titular: v.nome,
+                        qtd: v.qtd || 1,
+                        vendaId: v.id
+                    };
+                }
+            });
+            return ocupadas;
+        }
+
+        function getMesaSelecionadaAtual() {
+            if (modoMapaAtual === 'cadastro') {
+                const val = document.getElementById('v-mesa').value;
+                const m = val.match(/\d+/);
+                return m ? m[0].padStart(2, '0') : '';
+            } else if (modoMapaAtual === 'edicao') {
+                const val = document.getElementById('edit-mesa').value;
+                const m = val.match(/\d+/);
+                return m ? m[0].padStart(2, '0') : '';
+            } else if (modoMapaAtual === 'direto' && vendaIdParaVincularMesa) {
+                const v = listaVendas.find(item => item.id === vendaIdParaVincularMesa);
+                if (v && v.mesa) {
+                    const m = v.mesa.match(/\d+/);
+                    return m ? m[0].padStart(2, '0') : '';
+                }
+            }
+            return '';
+        }
+
+        function renderizarPlantaMesas() {
+            const layer = document.getElementById('mapa-pinos-layer');
+            if (!layer) return;
+
+            const ocupadas = getMapaMesasOcupadas();
+            const selecionadaNum = getMesaSelecionadaAtual();
+            const mesasDoAndar = coordenadasMesas[andarMapaAtual] || [];
+            const nomeSetor = andarMapaAtual === 'pub' ? 'Pub' : 'Restaurante';
+
+            layer.innerHTML = mesasDoAndar.map(m => {
+                const ocupacao = ocupadas[m.num];
+                const isOcupada = Boolean(ocupacao) && m.num !== selecionadaNum;
+                const isSelecionada = m.num === selecionadaNum;
+
+                let classes = "mesa-pin w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 flex items-center justify-center text-[10px] sm:text-[11px] font-black shadow-md ";
+                let titleAttr = `Mesa ${m.num} (${nomeSetor}) • ${m.lug} lugares`;
+
+                if (isSelecionada) {
+                    classes += "bg-amber-400 text-slate-950 border-slate-950 ring-4 ring-amber-400/50 z-20 ";
+                } else if (isOcupada) {
+                    classes += "mesa-ocupada bg-rose-600 text-white border-white z-10 ";
+                    titleAttr = `OCUPADA • Mesa ${m.num} (${nomeSetor}) — ${ocupacao.titular} (${ocupacao.qtd} convites)`;
+                } else {
+                    classes += "bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-white z-10 ";
+                }
+
+                if (modoCalibracaoAtivo) {
+                    classes += "cursor-move ring-2 ring-indigo-500 ";
+                } else if (isOcupada) {
+                    classes += "cursor-not-allowed ";
+                } else {
+                    classes += "cursor-pointer ";
+                }
+
+                const clickAction = (!modoCalibracaoAtivo && !isOcupada)
+                    ? `onclick="selecionarMesaMapa('Mesa ${m.num} (${nomeSetor})')"`
+                    : '';
+
+                return `
+                    <button
+                        type="button"
+                        ${clickAction}
+                        onmousedown="iniciarArrastePino(event, '${m.num}')"
+                        ontouchstart="iniciarArrastePino(event, '${m.num}')"
+                        style="left: ${m.x}%; top: ${m.y}%;"
+                        title="${titleAttr}"
+                        class="${classes}"
+                    >
+                        ${m.num}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function iniciarArrastePino(e, numMesa) {
+            if (!modoCalibracaoAtivo) return;
+            e.preventDefault();
+            pinoArrastandoNum = numMesa;
+        }
+
+        document.addEventListener('mousemove', (e) => moverPinoArrastando(e));
+        document.addEventListener('touchmove', (e) => moverPinoArrastando(e), { passive: false });
+        document.addEventListener('mouseup', () => { pinoArrastandoNum = null; });
+        document.addEventListener('touchend', () => { pinoArrastandoNum = null; });
+
+        function moverPinoArrastando(e) {
+            if (!modoCalibracaoAtivo || !pinoArrastandoNum) return;
+            const wrapper = document.getElementById('mapa-canvas-wrapper');
+            if (!wrapper) return;
+
+            const rect = wrapper.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            const x = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+            const y = Math.min(100, Math.max(0, ((clientY - rect.top) / rect.height) * 100));
+
+            const lista = coordenadasMesas[andarMapaAtual];
+            const mesa = lista.find(item => item.num === pinoArrastandoNum);
+            if (mesa) {
+                mesa.x = Number(x.toFixed(1));
+                mesa.y = Number(y.toFixed(1));
+                salvarDados();
+                renderizarPlantaMesas();
+            }
+        }
+
+        function toggleModoCalibracao() {
+            modoCalibracaoAtivo = !modoCalibracaoAtivo;
+            const btn = document.getElementById('btn-toggle-calibracao');
+            const btnCopiar = document.getElementById('btn-copiar-coords');
+            const aviso = document.getElementById('aviso-calibracao');
+
+            if (modoCalibracaoAtivo) {
+                btn.innerText = "Concluir Ajuste";
+                btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white border border-indigo-400 transition";
+                btnCopiar.classList.remove('hidden');
+                aviso.classList.remove('hidden');
+            } else {
+                btn.innerText = "Ajustar Pinos";
+                btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/70 text-slate-300 hover:text-white transition";
+                btnCopiar.classList.add('hidden');
+                aviso.classList.add('hidden');
+            }
+            renderizarPlantaMesas();
+        }
+
+        function copiarCoordenadasJSON() {
+            const btn = document.getElementById('btn-copiar-coords');
+            navigator.clipboard.writeText(JSON.stringify(coordenadasMesas, null, 2));
+            btn.innerText = "Copiado!";
+            setTimeout(() => { btn.innerText = "Copiar Coordenadas"; }, 2000);
+        }
+
+        function abrirMapaMesas(modo, vendaId = null) {
+            modoMapaAtual = modo;
+            vendaIdParaVincularMesa = vendaId;
+
+            const sub = document.getElementById('mapa-subtitulo-acao');
+            if (modo === 'direto' && vendaId) {
+                const v = listaVendas.find(item => item.id === vendaId);
+                sub.innerText = `Vinculando mesa para a reserva de ${v ? v.nome : 'Cliente'}`;
+            } else {
+                sub.innerText = "Clique sobre uma mesa disponível na planta para selecioná-la (ou deixe em aberto)";
+            }
+
+            document.getElementById('modal-mapa-mesas').classList.remove('hidden');
+            mudarAndarMapa(andarMapaAtual);
+        }
+
+        function fecharMapaMesas() {
+            if (modoCalibracaoAtivo) toggleModoCalibracao();
+            document.getElementById('modal-mapa-mesas').classList.add('hidden');
+        }
+
+        function mudarAndarMapa(andar) {
+            andarMapaAtual = andar;
+            const btnPub = document.getElementById('btn-andar-pub');
+            const btnRest = document.getElementById('btn-andar-restaurante');
+
+            if (andar === 'pub') {
+                btnPub.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition";
+                btnRest.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition";
+            } else {
+                btnRest.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition";
+                btnPub.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition";
+            }
+            carregarPlantaPDF(andar);
+        }
+
+        function selecionarMesaMapa(mesaTexto) {
+            if (modoMapaAtual === 'cadastro') {
+                document.getElementById('v-mesa').value = mesaTexto;
+            } else if (modoMapaAtual === 'edicao') {
+                document.getElementById('edit-mesa').value = mesaTexto;
+            } else if (modoMapaAtual === 'direto' && vendaIdParaVincularMesa) {
+                const v = listaVendas.find(item => item.id === vendaIdParaVincularMesa);
+                if (v) {
+                    v.mesa = mesaTexto || "A definir";
+                    salvarDados();
+                    renderVendas();
+                }
+            }
+            fecharMapaMesas();
+        }
+
+        // ==========================================
+        // RENDERIZAÇÃO DA TABELA DE VENDAS & EDIÇÃO
+        // ==========================================
 
         function renderVendas() {
             popularSelectLotesVendas();
@@ -1014,7 +1893,7 @@
             if (!listaVendas || listaVendas.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="9" class="py-8 text-center text-slate-500 text-xs">
+                        <td colspan="8" class="py-8 text-center text-slate-500 text-xs">
                             Nenhuma venda registrada até o momento. Cadastre as compras no formulário acima.
                         </td>
                     </tr>
@@ -1024,8 +1903,11 @@
                     let valorVenda = v.valorTotal || (v.valor * (v.qtd || 1)) || 0;
                     let qtdConvites = v.qtd || 1;
                     let cpfFormatado = v.cpf || "Não informado";
+                    let enderecoFormatado = v.endereco || "Endereço pendente";
                     let formaPgto = v.formaPgto || "Pix";
                     let statusNF = v.statusNF || "Pendente";
+                    let mesaExibicao = (v.mesa && v.mesa.trim() !== '' && v.mesa !== 'A definir') ? v.mesa : 'A definir';
+                    let isMesaDefinida = mesaExibicao !== 'A definir';
 
                     totalArrecadado += valorVenda;
                     totalConvites += qtdConvites;
@@ -1034,28 +1916,51 @@
 
                     let bgBadgeNF = statusNF === 'Emitida' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/10 text-amber-400 border-amber-500/30';
 
-                    let acompHTML = `<span class="text-xs text-slate-400 italic">Somente o Titular</span>`;
+                    const titularCategoria = v.titularLote || v.loteText || 'Adulto';
+                    let convidadosHTML = `
+                        <div class="space-y-1.5">
+                            <div class="text-[11px] text-white font-semibold leading-tight">
+                                <span class="text-amber-400 font-bold">1. ${v.nome}</span>
+                                <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300">${titularCategoria}</span>
+                            </div>
+                    `;
                     if (v.acompanhantes && v.acompanhantes.length > 0) {
-                        acompHTML = `<div class="space-y-1">`;
                         v.acompanhantes.forEach((ac) => {
-                            acompHTML += `<div class="text-[11px] text-purple-300 font-medium leading-tight">• ${ac.nome} <span class="text-slate-400 font-normal">(${ac.doc})</span></div>`;
+                            const catAcomp = ac.loteText || titularCategoria;
+                            convidadosHTML += `
+                                <div class="text-[11px] text-purple-200 font-medium leading-tight">
+                                    • ${ac.nome} <span class="text-slate-400 font-normal">(${ac.doc})</span>
+                                    <span class="ml-1 px-1.5 py-0.5 rounded bg-purple-500/15 border border-purple-500/30 text-[10px] text-purple-300">${catAcomp}</span>
+                                </div>
+                            `;
                         });
-                        acompHTML += `</div>`;
+                    }
+                    convidadosHTML += `</div>`;
+
+                    let pgtoHTML = `<span class="text-xs text-slate-300 font-semibold block">${formaPgto}</span>`;
+                    if (formaPgto === 'Cartão de Crédito') {
+                        const parc = v.parcelas || 1;
+                        const valParc = valorVenda / parc;
+                        pgtoHTML += `<span class="text-[10px] text-amber-400 font-bold block">${parc}x R$ ${valParc.toFixed(2)} (+10%)</span>`;
                     }
 
                     tbody.innerHTML += `
-                        <tr class="hover:bg-slate-800/40 transition">
+                        <tr class="hover:bg-slate-800/40 transition align-top">
                             <td class="py-3 px-3">
                                 <span class="font-bold text-white block">${v.nome}</span>
-                                <span class="text-[11px] text-slate-400 font-mono">CPF: ${cpfFormatado}</span>
+                                <span class="text-[11px] text-slate-400 font-mono block">CPF: ${cpfFormatado}</span>
+                                <span class="text-[10px] text-slate-500 block mt-0.5 max-w-[200px] truncate" title="${enderecoFormatado}">📍 ${enderecoFormatado}</span>
                             </td>
-                            <td class="py-3 px-3">${acompHTML}</td>
-                            <td class="py-3 px-3 text-center text-amber-400 font-bold text-xs">${v.mesa}</td>
-                            <td class="py-3 px-3 text-center text-slate-300 font-medium text-xs">${v.loteText}</td>
+                            <td class="py-3 px-3">${convidadosHTML}</td>
+                            <td class="py-3 px-3 text-center">
+                                <button type="button" onclick="abrirMapaMesas('direto', ${v.id})" title="Clique para definir ou trocar mesa no mapa" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${isMesaDefinida ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25' : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:border-amber-500/40 hover:text-amber-300'}">
+                                    ${mesaExibicao}
+                                </button>
+                            </td>
                             <td class="py-3 px-3 text-center">
                                 <span class="px-2.5 py-0.5 bg-purple-500/10 text-purple-400 rounded-full font-black text-xs border border-purple-500/20">${qtdConvites} un</span>
                             </td>
-                            <td class="py-3 px-3 text-center text-xs text-slate-300 font-semibold">${formaPgto}</td>
+                            <td class="py-3 px-3 text-center">${pgtoHTML}</td>
                             <td class="py-3 px-3 text-right font-black text-emerald-400">R$ ${valorVenda.toFixed(2)}</td>
                             <td class="py-3 px-3 text-center">
                                 <button onclick="alternarStatusNF(${v.id})" class="px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase border ${bgBadgeNF} transition hover:opacity-80">
@@ -1063,13 +1968,17 @@
                                 </button>
                             </td>
                             <td class="py-3 px-3 text-center">
-                                <button onclick="removerVenda(${v.id})" class="text-rose-400 hover:text-rose-300 text-xs font-bold px-2 py-1 bg-rose-500/10 border border-rose-500/30 rounded-lg transition">Excluir</button>
+                                <div class="flex items-center justify-center gap-1.5">
+                                    <button type="button" onclick="abrirModalEditar(${v.id})" class="text-amber-300 hover:text-amber-200 text-xs font-bold px-2 py-1 bg-amber-500/10 border border-amber-500/30 rounded-lg transition">Editar</button>
+                                    <button type="button" onclick="removerVenda(${v.id})" class="text-rose-400 hover:text-rose-300 text-xs font-bold px-2 py-1 bg-rose-500/10 border border-rose-500/30 rounded-lg transition">Excluir</button>
+                                </div>
                             </td>
                         </tr>
                     `;
                 });
             }
 
+            // Atualiza Cards Superiores
             document.getElementById('vendas-card-total').innerText = `R$ ${totalArrecadado.toFixed(2)}`;
             document.getElementById('vendas-card-convites').innerText = `${totalConvites} Ingressos`;
             document.getElementById('vendas-card-transacoes').innerText = `${totalTransacoes} Titulares`;
@@ -1096,55 +2005,127 @@
             document.getElementById('pgto-pct-dinheiro').innerText = `${((pgtoTotais["Dinheiro"]/totalDiv)*100).toFixed(0)}%`;
         }
 
+        // SUBMIT DO FORMULÁRIO DE NOVA VENDA
         document.getElementById('form-venda').addEventListener('submit', function(e) {
             e.preventDefault();
             const nome = document.getElementById('v-nome').value;
             const cpf = document.getElementById('v-cpf').value;
             const tel = document.getElementById('v-tel').value || "(32) S/N";
-            const mesa = document.getElementById('v-mesa').value;
+            const mesaRaw = document.getElementById('v-mesa').value.trim();
+            const mesa = mesaRaw !== '' ? mesaRaw : 'A definir';
             const endereco = document.getElementById('v-endereco').value;
-            const loteSelect = document.getElementById('v-lote-select').value;
             const qtd = parseInt(document.getElementById('v-qtd').value) || 1;
             const formaPgto = document.getElementById('v-forma-pgto').value;
+            const parcelas = formaPgto === 'Cartão de Crédito' ? (parseInt(document.getElementById('v-parcelas').value) || 1) : 1;
 
+            const titularSelectVal = document.getElementById('v-titular-lote').value;
+            const [titularLoteText, titularValorStr] = titularSelectVal.split('|');
+            const titularValor = parseFloat(titularValorStr) || 0;
+
+            let subtotalIngressos = titularValor;
             const acompanhantes = [];
+
             if (qtd > 1) {
                 const nomesAcomp = document.querySelectorAll('.v-acomp-nome');
                 const docsAcomp = document.querySelectorAll('.v-acomp-doc');
+                const lotesAcomp = document.querySelectorAll('.v-acomp-lote');
+
                 for (let i = 0; i < nomesAcomp.length; i++) {
+                    const [acLoteText, acValorStr] = lotesAcomp[i].value.split('|');
+                    const acValor = parseFloat(acValorStr) || 0;
+                    subtotalIngressos += acValor;
+
                     acompanhantes.push({
                         nome: nomesAcomp[i].value,
-                        doc: docsAcomp[i].value
+                        doc: docsAcomp[i].value,
+                        loteText: acLoteText,
+                        valorUnit: acValor
                     });
                 }
             }
 
-            const [loteText, valorStr] = loteSelect.split('|');
-            const valorUnit = parseFloat(valorStr) || 0;
-            const valorTotal = valorUnit * qtd;
+            const acrescimoCartao = formaPgto === 'Cartão de Crédito' ? (subtotalIngressos * 0.10) : 0;
+            const valorTotal = subtotalIngressos + acrescimoCartao;
 
             listaVendas.push({
                 id: Date.now(),
-                nome, cpf, tel, mesa, endereco, loteText, valorUnit, qtd, acompanhantes, valorTotal, formaPgto, statusNF: "Pendente"
+                nome,
+                cpf,
+                tel,
+                mesa,
+                endereco,
+                titularLote: titularLoteText,
+                titularValor,
+                qtd,
+                acompanhantes,
+                subtotalIngressos,
+                acrescimoCartao,
+                valorTotal,
+                formaPgto,
+                parcelas,
+                statusNF: "Pendente"
             });
 
             salvarDados();
 
+            // Reset do formulário
             document.getElementById('v-nome').value = '';
             document.getElementById('v-cpf').value = '';
             document.getElementById('v-tel').value = '';
             document.getElementById('v-mesa').value = '';
             document.getElementById('v-endereco').value = '';
             document.getElementById('v-qtd').value = '1';
+            document.getElementById('v-forma-pgto').value = 'Pix';
+            toggleParcelamentoCredito();
             atualizarCamposAcompanhantes();
 
             renderVendas();
         });
 
-        function removerVenda(id) {
+        // EDIÇÃO DE VENDA EXISTENTE
+        function abrirModalEditar(id) {
+            const v = listaVendas.find(item => item.id === id);
+            if (!v) return;
+            document.getElementById('edit-id').value = v.id;
+            document.getElementById('edit-nome').value = v.nome;
+            document.getElementById('edit-cpf').value = v.cpf;
+            document.getElementById('edit-tel').value = v.tel || '';
+            document.getElementById('edit-mesa').value = (v.mesa === 'A definir') ? '' : v.mesa;
+            document.getElementById('edit-endereco').value = v.endereco || '';
+            document.getElementById('modal-editar-venda').classList.remove('hidden');
+        }
+
+        function fecharModalEditar() {
+            document.getElementById('modal-editar-venda').classList.add('hidden');
+        }
+
+        document.getElementById('form-editar-venda').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('edit-id').value);
+            const v = listaVendas.find(item => item.id === id);
+            if (v) {
+                v.nome = document.getElementById('edit-nome').value;
+                v.cpf = document.getElementById('edit-cpf').value;
+                v.tel = document.getElementById('edit-tel').value;
+                const mesaEdit = document.getElementById('edit-mesa').value.trim();
+                v.mesa = mesaEdit !== '' ? mesaEdit : 'A definir';
+                v.endereco = document.getElementById('edit-endereco').value;
+                salvarDados();
+                renderVendas();
+            }
+            fecharModalEditar();
+        });
+
+        async function removerVenda(id) {
             listaVendas = listaVendas.filter(v => v.id !== id);
-            salvarDados();
+            localStorage.setItem('cm_vendas', JSON.stringify(listaVendas));
             renderVendas();
+
+            if (sb && !SUPABASE_URL.includes("SEU-PROJETO")) {
+                atualizarBadgeBanco('sync', 'Excluindo...');
+                const { error } = await sb.from('reveillon_vendas').delete().eq('id', id);
+                atualizarBadgeBanco(error ? 'erro' : 'ok', error ? 'Erro ao Excluir' : 'Nuvem Sincronizada');
+            }
         }
 
         function alternarStatusNF(id) {
@@ -1165,6 +2146,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             renderAll();
+            carregarDadosSupabase();
         });
 
         renderAll();
