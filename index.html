@@ -7,11 +7,11 @@
     <link rel="icon" type="image/jpeg" href="src/cervejaria_escola_mirante_logo.jpeg">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #060911; color: #f1f5f9; }
+        .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
         .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #060911; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
@@ -20,6 +20,61 @@
         .glass-panel-subtle { background: rgba(10, 15, 27, 0.65); border: 1px solid rgba(255, 255, 255, 0.07); }
         .glow-amber { box-shadow: 0 0 25px -5px rgba(217, 119, 6, 0.25); }
         .gradient-text { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* ==========================================
+           ESTILOS & ANIMAÇÕES FUTURISTAS DO LOGIN
+           ========================================== */
+        .cyber-grid {
+            background-size: 44px 44px;
+            background-image:
+                linear-gradient(to right, rgba(245, 158, 11, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(245, 158, 11, 0.05) 1px, transparent 1px);
+            mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+            -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+        }
+
+        .login-card-futuristic {
+            background: linear-gradient(160deg, rgba(13, 19, 34, 0.88) 0%, rgba(6, 9, 17, 0.94) 100%);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            box-shadow:
+                0 0 60px -12px rgba(245, 158, 11, 0.25),
+                inset 0 1px 0 0 rgba(251, 191, 36, 0.25);
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes spinReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+        @keyframes scanBeam {
+            0% { transform: translateY(-100%); opacity: 0; }
+            20% { opacity: 0.75; }
+            80% { opacity: 0.75; }
+            100% { transform: translateY(460%); opacity: 0; }
+        }
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .animate-hud-cw { animation: spinSlow 18s linear infinite; }
+        .animate-hud-ccw { animation: spinReverse 12s linear infinite; }
+        .animate-hud-fast { animation: spinSlow 1.4s linear infinite !important; }
+        .animate-scan-beam { animation: scanBeam 5.5s ease-in-out infinite; }
+        .animate-shake { animation: shakeError 0.42s ease-in-out; }
+
+        .login-exit {
+            opacity: 0 !important;
+            transform: scale(1.06) !important;
+            filter: blur(10px);
+            pointer-events: none;
+        }
+
         .mesa-pin {
             position: absolute;
             transform: translate(-50%, -50%);
@@ -33,6 +88,113 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-amber-500 selection:text-slate-950">
 
+    <!-- ==========================================
+         TELA DE LOGIN FUTURISTA (PORTAL DE ACESSO)
+         ========================================== -->
+    <div id="login-screen" class="fixed inset-0 z-50 bg-[#04070f] flex items-center justify-center p-4 overflow-hidden transition-all duration-700">
+        <canvas id="login-fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+        <div class="absolute inset-0 cyber-grid pointer-events-none"></div>
+        <div class="absolute w-[520px] h-[520px] bg-amber-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div id="login-card-box" class="login-card-futuristic relative z-10 w-full max-w-md rounded-3xl p-7 sm:p-9 overflow-hidden transition-all duration-500">
+            <div class="animate-scan-beam absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-transparent via-amber-400/10 to-transparent pointer-events-none"></div>
+
+            <span class="absolute top-3 left-3 w-3.5 h-3.5 border-t-2 border-l-2 border-amber-400/70 rounded-tl"></span>
+            <span class="absolute top-3 right-3 w-3.5 h-3.5 border-t-2 border-r-2 border-amber-400/70 rounded-tr"></span>
+            <span class="absolute bottom-3 left-3 w-3.5 h-3.5 border-b-2 border-l-2 border-amber-400/70 rounded-bl"></span>
+            <span class="absolute bottom-3 right-3 w-3.5 h-3.5 border-b-2 border-r-2 border-amber-400/70 rounded-br"></span>
+
+            <div class="flex flex-col items-center text-center space-y-4">
+                <div class="relative w-28 h-28 flex items-center justify-center">
+                    <svg id="hud-ring-outer" class="absolute inset-0 w-full h-full animate-hud-cw text-amber-400/55" viewBox="0 0 120 120" fill="none">
+                        <circle cx="60" cy="60" r="56" stroke="currentColor" stroke-width="1.5" stroke-dasharray="14 8 4 8" />
+                        <circle cx="60" cy="4" r="2.5" fill="#fbbf24" />
+                        <circle cx="60" cy="116" r="2.5" fill="#fbbf24" />
+                    </svg>
+                    <svg id="hud-ring-inner" class="absolute inset-2.5 w-[92px] h-[92px] animate-hud-ccw text-amber-500/80" viewBox="0 0 100 100" fill="none">
+                        <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="2" stroke-dasharray="32 18 10 18" />
+                    </svg>
+                    <div class="relative w-16 h-16 rounded-full overflow-hidden border-2 border-amber-400 shadow-lg shadow-amber-500/30 bg-[#090e1a] flex items-center justify-center">
+                        <img src="src/cervejaria_escola_mirante_logo.jpeg" alt="Casa Mirante" onerror="this.style.display='none'" class="w-full h-full object-cover">
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[10px] font-mono-tech uppercase tracking-widest">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        Acesso Restrito • Diretoria
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                        CASA <span class="gradient-text">MIRANTE</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 font-medium">
+                        Engenharia Financeira & Governança • Réveillon 2026
+                    </p>
+                </div>
+            </div>
+
+            <form id="form-login" class="mt-7 space-y-4">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">E-mail Administrativo</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-amber-400/80 pointer-events-none">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path></svg>
+                        </span>
+                        <input
+                            type="email"
+                            id="login-email"
+                            required
+                            autocomplete="username"
+                            placeholder="administracao@cervejariaescolamirante.com.br"
+                            class="w-full bg-[#04070f]/90 border border-slate-800 hover:border-amber-500/40 focus:border-amber-400 rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">Chave de Segurança</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-amber-400/80 pointer-events-none">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        </span>
+                        <input
+                            type="password"
+                            id="login-senha"
+                            required
+                            autocomplete="current-password"
+                            placeholder="••••••••••••"
+                            class="w-full bg-[#04070f]/90 border border-slate-800 hover:border-amber-500/40 focus:border-amber-400 rounded-xl pl-10 pr-11 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition"
+                        >
+                        <button type="button" onclick="alternarVisibilidadeSenha()" title="Mostrar/Ocultar senha" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-amber-400 transition">
+                            <svg id="icone-olho-senha" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="login-feedback" class="hidden text-xs font-semibold px-3.5 py-2.5 rounded-xl border"></div>
+
+                <button
+                    type="submit"
+                    id="btn-login-submit"
+                    class="w-full mt-2 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black py-3.5 rounded-xl text-sm tracking-wide uppercase transition-all duration-300 shadow-lg shadow-amber-500/25 hover:shadow-amber-400/40 flex items-center justify-center gap-2"
+                >
+                    <span id="btn-login-texto">Desbloquear Painel</span>
+                    <svg id="btn-login-seta" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                </button>
+            </form>
+
+            <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono-tech text-slate-500">
+                <span>SUPABASE AUTH • TLS 1.3</span>
+                <span class="text-amber-500/80">JF • MG</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         SISTEMA PRINCIPAL (OCULTO ATÉ AUTENTICAR)
+         ========================================== -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
     <!-- TOP HEADER -->
     <header class="bg-[#090e1a]/90 border-b border-amber-500/20 sticky top-0 z-40 backdrop-blur-xl">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
@@ -42,16 +204,16 @@
                     <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-[#090e1a]"></div>
                 </div>
                 <div>
-                    <div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-xl font-black tracking-tight text-white">CASA MIRANTE</h1>
                         <span id="db-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
                             Conectando...
                         </span>
+                        <button type="button" onclick="fazerLogout()" title="Encerrar sessão administrativa" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-800 hover:border-rose-500/40 transition">
+                            Sair
+                        </button>
                     </div>
                     <p class="text-xs font-semibold text-amber-400/90 tracking-wider uppercase">Engenharia Financeira • Réveillon 2026</p>
-                </div>
-                    
                 </div>
             </div>
             
@@ -307,7 +469,7 @@
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                     <div>
                         <h2 class="text-lg font-bold text-white">Ficha Técnica Destrinchada F&B (Preços Reais)</h2>
-                        <p class="text-xs text-slate-400">Altere o preço pago por Kg/Litro/Unidade para recalcular instantaneamente o custo por pessoa (Salvo no navegador)</p>
+                        <p class="text-xs text-slate-400">Altere o preço pago por Kg/Litro/Unidade para recalcular instantaneamente o custo por pessoa (Salvo na nuvem)</p>
                     </div>
                     <div class="bg-amber-500/10 border border-amber-500/30 px-4 py-2 rounded-xl text-right">
                         <span class="text-xs font-semibold text-amber-400 block uppercase">Custo F&B / Adulto</span>
@@ -335,8 +497,6 @@
 
         <!-- ABA 4: CUSTOS FIXOS -->
         <section id="tab-fixos" class="tab-content hidden space-y-8">
-            
-            <!-- CARDS DE INDICADORES ESTRATÉGICOS (ATUALIZAM EM TEMPO REAL) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-rose-500">
                     <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Custo Fixo Total</span>
@@ -366,12 +526,11 @@
                 </div>
             </div>
 
-            <!-- TABELA DE CUSTOS FIXOS -->
             <div class="glass-panel p-6 sm:p-8 rounded-2xl space-y-6">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
                         <h2 class="text-lg font-bold text-white">Estrutura de Custos Fixos (Casa Mirante)</h2>
-                        <p class="text-xs text-slate-400">Altere quantidades ou valores unitários para ver o impacto imediato no Breakeven e na DRE (Salvo no navegador)</p>
+                        <p class="text-xs text-slate-400">Altere quantidades ou valores unitários para ver o impacto imediato no Breakeven e na DRE (Salvo na nuvem)</p>
                     </div>
                     <div class="flex items-center gap-3">
                         <button type="button" onclick="toggleFormNovoFixo()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
@@ -384,7 +543,6 @@
                     </div>
                 </div>
 
-                <!-- Formulário rápido para adicionar item fixo extra -->
                 <div id="box-novo-fixo" class="hidden bg-[#04070f] p-4 rounded-xl border border-emerald-500/30">
                     <form id="form-novo-fixo" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                         <div class="sm:col-span-3">
@@ -430,13 +588,11 @@
 
         <!-- ABA 5: CONTROLE DE VENDAS -->
         <section id="tab-vendas" class="tab-content hidden space-y-8">
-            
-            <!-- RESUMO EXECUTIVO DE VENDAS E CONVITES -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-amber-500">
                     <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Arrecadado</span>
                     <div id="vendas-card-total" class="text-2xl font-black text-emerald-400 mt-1">R$ 0,00</div>
-                    <span class="text-xs text-slate-500 mt-1 block">Receita de vendas confirmadas</span>
+                    <span id="vendas-card-pago-sub" class="text-xs text-slate-400 mt-1 block">Confirmado (Pago): R$ 0,00</span>
                 </div>
                 <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-purple-500">
                     <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Convites Comercializados</span>
@@ -455,7 +611,6 @@
                 </div>
             </div>
 
-            <!-- VISUALIZADORES E METRICAS DE META E PAGAMENTO -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="glass-panel p-6 rounded-2xl space-y-4">
                     <div class="flex justify-between items-center">
@@ -513,7 +668,7 @@
                 </div>
             </div>
 
-            <!-- FORMULÁRIO DE CADASTRO COM CLASSIFICAÇÃO INDIVIDUAL E MAPA INTERATIVO -->
+            <!-- FORMULÁRIO DE CADASTRO -->
             <div class="glass-panel p-6 sm:p-8 rounded-2xl">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                     <div>
@@ -530,7 +685,6 @@
                 </div>
                 
                 <form id="form-venda" class="space-y-5">
-                    <!-- Bloco 1: Titular -->
                     <div class="bg-[#04070f] p-4 rounded-xl border border-slate-800/80 space-y-4">
                         <span class="text-xs font-bold text-amber-400 uppercase tracking-wider block">1. Dados do Titular / Comprador Principal (Convidado 1)</span>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -574,7 +728,6 @@
                         </div>
                     </div>
 
-                    <!-- Bloco 2: Acompanhantes com Classificação Individual -->
                     <div id="container-acompanhantes" class="hidden bg-[#04070f] p-4 rounded-xl border border-purple-500/30 space-y-3">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                             <span class="text-xs font-bold text-purple-400 uppercase tracking-wider block">2. Lista de Acompanhantes & Classificação Individual</span>
@@ -583,10 +736,9 @@
                         <div id="lista-acompanhantes-inputs" class="space-y-3"></div>
                     </div>
 
-                    <!-- Bloco 3: Valores e Pagamento -->
                     <div class="bg-[#04070f] p-4 rounded-xl border border-slate-800/80 space-y-4">
                         <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider block">3. Condição de Pagamento & Fechamento</span>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-300 mb-1">Forma de Pagamento *</label>
                                 <select id="v-forma-pgto" onchange="toggleParcelamentoCredito()" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition">
@@ -602,6 +754,13 @@
                                     <option value="1">1x no Cartão de Crédito (+10%)</option>
                                     <option value="2">2x no Cartão de Crédito (+10%)</option>
                                     <option value="3">3x no Cartão de Crédito (+10%)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Confirmação do Pagamento *</label>
+                                <select id="v-status-pgto" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500 transition">
+                                    <option value="Pendente">Pendente (Aguardando)</option>
+                                    <option value="Pago">Pago (Confirmado)</option>
                                 </select>
                             </div>
                             <div id="box-total-venda" class="sm:col-span-2">
@@ -623,49 +782,79 @@
                 </form>
             </div>
 
-            <!-- TABELA DE VENDAS PERSISTIDAS -->
-            <div class="glass-panel p-6 sm:p-8 rounded-2xl space-y-4">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h3 class="text-base font-bold text-white flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            Listagem Oficial de Vendas & Lista de Convidados da Portaria
-                        </h3>
-                        <p class="text-xs text-slate-400">Clique na mesa para vincular/alterar pelo mapa interativo ou em "Editar" para atualizar endereço/dados</p>
+            <!-- LISTAGEM OFICIAL DE VENDAS (VISUAL MODERNO & LIMPO) -->
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl space-y-6">
+                <!-- Cabeçalho + Resumo Financeiro -->
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 pb-5 border-b border-slate-800/80">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400"></span>
+                            <h3 class="text-lg font-extrabold text-white tracking-tight">
+                                Listagem Oficial de Vendas & Lista de Convidados da Portaria
+                            </h3>
+                        </div>
+                        <p class="text-xs text-slate-400">
+                            Clique nos selos de <strong class="text-emerald-400">Pagamento</strong> ou <strong class="text-amber-300">Nota Fiscal</strong> para alternar o status instantaneamente, ou clique na <strong class="text-white">Mesa</strong> para abrir o mapa.
+                        </p>
                     </div>
-                    <div id="vendas-total-arrecadado-tabela" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-1.5 rounded-full">
-                        Total Arrecadado: R$ 0,00
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div id="vendas-badge-pago" class="text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-2 rounded-xl flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span>Pagos: R$ 0,00</span>
+                        </div>
+                        <div id="vendas-badge-pendente" class="text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3.5 py-2 rounded-xl flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            <span>Pendentes: R$ 0,00</span>
+                        </div>
+                        <div id="vendas-total-arrecadado-tabela" class="text-xs font-extrabold text-white bg-slate-800/80 border border-slate-700 px-3.5 py-2 rounded-xl">
+                            Total: R$ 0,00
+                        </div>
                     </div>
                 </div>
 
-                <div class="overflow-x-auto custom-scrollbar">
-                    <table class="w-full text-left text-sm">
-                        <thead>
-                            <tr class="border-b border-slate-800 text-xs uppercase font-semibold text-slate-400">
-                                <th class="pb-3 px-3">Titular & Endereço</th>
-                                <th class="pb-3 px-3">Convidados & Ingressos Individuais</th>
-                                <th class="pb-3 px-3 text-center">Mesa</th>
-                                <th class="pb-3 px-3 text-center">Convites</th>
-                                <th class="pb-3 px-3 text-center">Pagamento</th>
-                                <th class="pb-3 px-3 text-right">Total (R$)</th>
-                                <th class="pb-3 px-3 text-center">Status NF</th>
-                                <th class="pb-3 px-3 text-center">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabela-vendas-body" class="divide-y divide-slate-800/60"></tbody>
-                    </table>
+                <!-- Barra de Busca e Filtros Rápidos -->
+                <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+                    <div class="relative flex-1 max-w-md">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </span>
+                        <input
+                            type="text"
+                            id="filtro-vendas-busca"
+                            oninput="renderVendas()"
+                            placeholder="Buscar titular, acompanhante, CPF ou mesa..."
+                            class="w-full bg-[#050811] border border-slate-800 focus:border-amber-500/60 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none transition"
+                        >
+                    </div>
+
+                    <div class="flex items-center gap-1.5 bg-[#050811] p-1 rounded-xl border border-slate-800/90 self-start sm:self-auto">
+                        <button type="button" onclick="setFiltroStatusVendas('todos')" id="filtro-btn-todos" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">Todos</button>
+                        <button type="button" onclick="setFiltroStatusVendas('pago')" id="filtro-btn-pago" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Pagos</button>
+                        <button type="button" onclick="setFiltroStatusVendas('pendente')" id="filtro-btn-pendente" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Pendentes</button>
+                    </div>
                 </div>
+
+                <!-- Cabeçalho das Colunas (Desktop) -->
+                <div class="hidden lg:grid lg:grid-cols-12 gap-4 px-5 py-2.5 rounded-xl bg-[#050811]/90 border border-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <div class="col-span-3">Titular & Dados Fiscais</div>
+                    <div class="col-span-3">Convidados & Ingressos</div>
+                    <div class="col-span-2 text-center">Mesa & Convites</div>
+                    <div class="col-span-2 text-right">Pagamento & Valor</div>
+                    <div class="col-span-2 text-right pr-1">Status & Ações</div>
+                </div>
+
+                <!-- Container Moderno dos Cards-Linha -->
+                <div id="lista-vendas-cards" class="space-y-3"></div>
             </div>
-
         </section>
 
     </main>
+    </div>
 
-    <!-- MODAL MAPA INTERATIVO DE MESAS (RENDERIZA PDF OFICIAL VIA PDF.JS + PINOS INTERATIVOS) -->
+    <!-- MODAL MAPA INTERATIVO DE MESAS -->
     <div id="modal-mapa-mesas" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-5">
         <div class="bg-[#0b1120] border border-amber-500/30 rounded-3xl w-full max-w-6xl max-h-[94vh] flex flex-col overflow-hidden shadow-2xl">
-            
-            <!-- Header Modal -->
             <div class="px-5 py-3.5 bg-[#090e1a] border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
@@ -675,7 +864,6 @@
                     <p id="mapa-subtitulo-acao" class="text-xs text-slate-400">Clique sobre uma mesa disponível na planta para selecioná-la</p>
                 </div>
 
-                <!-- Seletor de Andar -->
                 <div class="flex items-center gap-2 bg-[#04070f] p-1 rounded-xl border border-slate-800">
                     <button type="button" onclick="mudarAndarMapa('pub')" id="btn-andar-pub" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">
                         Andar Pub (01–53)
@@ -685,9 +873,8 @@
                     </button>
                 </div>
 
-                <!-- Controles: Carregar PDF Manual, Calibração e Fechar -->
                 <div class="flex flex-wrap items-center gap-2">
-                    <label class="cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition flex items-center gap-1.5" title="Selecione o PDF caso esteja testando localmente sem servidor">
+                    <label class="cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition flex items-center gap-1.5">
                         <span>Abrir PDF</span>
                         <input type="file" id="input-pdf-manual" accept="application/pdf" class="hidden" onchange="carregarPDFManual(event)">
                     </label>
@@ -703,7 +890,6 @@
                 </div>
             </div>
 
-            <!-- Legenda -->
             <div class="px-5 py-2 bg-[#060911] border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div class="flex flex-wrap items-center gap-4">
                     <span class="flex items-center gap-1.5 text-emerald-400 font-semibold"><span class="w-3 h-3 rounded-full bg-emerald-500 border border-white inline-block"></span> Livre</span>
@@ -718,25 +904,17 @@
                 </button>
             </div>
 
-            <!-- Área da Planta PDF + Camada de Pinos -->
             <div class="p-3 sm:p-5 overflow-auto custom-scrollbar flex-1 bg-[#050811] flex items-start justify-center">
                 <div id="mapa-canvas-wrapper" class="relative w-full min-w-[820px] max-w-5xl rounded-2xl overflow-hidden border border-slate-700 bg-white shadow-2xl select-none min-h-[420px]">
-                    
-                    <!-- Indicador de carregamento do PDF -->
                     <div id="mapa-loading" class="p-12 text-center bg-[#0a101d] text-slate-300 space-y-2">
                         <div class="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
                         <p class="text-xs font-semibold text-amber-400">Renderizando planta oficial em PDF...</p>
                     </div>
-
-                    <!-- Canvas onde o PDF.js desenha o PDF em alta resolução -->
                     <canvas id="mapa-pdf-canvas" class="w-full h-auto block pointer-events-none hidden"></canvas>
-
-                    <!-- Aviso amigável caso o navegador bloqueie file:// local ou o PDF ainda não esteja em src/ -->
                     <div id="mapa-pdf-fallback" class="hidden p-10 text-center bg-[#0a101d] text-slate-300 space-y-4">
                         <p class="text-base font-bold text-amber-400">Não foi possível carregar automaticamente o PDF deste andar</p>
                         <p class="text-xs text-slate-400 max-w-xl mx-auto leading-relaxed">
-                            Na Vercel (ou servidor web), basta manter os arquivos como <code class="text-white bg-slate-800 px-1.5 py-0.5 rounded">src/MAPA DE MESAS 01_3.pdf</code> e <code class="text-white bg-slate-800 px-1.5 py-0.5 rounded">src/MAPA DE MESAS 02_3.pdf</code>.<br>
-                            Se você abriu o <code class="text-white">index.html</code> direto do computador (<code class="text-slate-300">file://</code>), clique no botão abaixo para selecionar o PDF:
+                            Na Vercel, mantenha os arquivos em <code class="text-white bg-slate-800 px-1.5 py-0.5 rounded">src/MAPA DE MESAS 01_3.pdf</code> e <code class="text-white bg-slate-800 px-1.5 py-0.5 rounded">src/MAPA DE MESAS 02_3.pdf</code>, ou selecione o arquivo manualmente abaixo:
                         </p>
                         <div>
                             <label class="cursor-pointer inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20">
@@ -745,15 +923,13 @@
                             </label>
                         </div>
                     </div>
-
-                    <!-- Camada de Pinos das Mesas -->
                     <div id="mapa-pinos-layer" class="absolute inset-0"></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- MODAL EDITAR VENDA (ENDEREÇO, MESA, DADOS) -->
+    <!-- MODAL EDITAR VENDA -->
     <div id="modal-editar-venda" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
         <div class="bg-[#0b1120] border border-amber-500/30 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl">
             <div class="px-6 py-4 bg-[#090e1a] border-b border-slate-800 flex items-center justify-between">
@@ -772,7 +948,7 @@
                         <input type="text" id="edit-cpf" required oninput="mascaraCPF(this)" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none">
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1">Telefone / WhatsApp</label>
                         <input type="text" id="edit-tel" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none">
@@ -783,6 +959,13 @@
                             <input type="text" id="edit-mesa" placeholder="Em aberto (A definir)" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none">
                             <button type="button" onclick="abrirMapaMesas('edicao')" class="px-3 py-2 bg-amber-500/20 text-amber-400 border border-amber-500/40 rounded-xl text-xs font-bold shrink-0">Mapa</button>
                         </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Status Pagamento</label>
+                        <select id="edit-status-pgto" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none">
+                            <option value="Pendente">Pendente</option>
+                            <option value="Pago">Pago</option>
+                        </select>
                     </div>
                 </div>
                 <div>
@@ -799,12 +982,103 @@
 
     <!-- SCRIPT PRINCIPAL -->
     <script>
-        // Configura worker do PDF.js
         if (window.pdfjsLib) {
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        // 1. DADOS PADRÃO F&B
+        // ==========================================
+        // ANIMAÇÃO FUTURISTA DE PARTÍCULAS NO LOGIN
+        // ==========================================
+        let loginAnimFrame = null;
+        function iniciarAnimacaoLogin() {
+            const canvas = document.getElementById('login-fx-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            const mouse = { x: width / 2, y: height / 2, active: false };
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+            window.addEventListener('mousemove', (e) => {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+                mouse.active = true;
+            });
+
+            const qtdParticulas = Math.min(75, Math.floor((width * height) / 16000));
+            const particulas = Array.from({ length: qtdParticulas }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                vx: (Math.random() - 0.5) * 0.55,
+                vy: -0.25 - Math.random() * 0.45,
+                r: 1.2 + Math.random() * 2.2,
+                alpha: 0.35 + Math.random() * 0.65
+            }));
+
+            function desenhar() {
+                ctx.clearRect(0, 0, width, height);
+
+                for (let i = 0; i < particulas.length; i++) {
+                    const p = particulas[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
+                    if (p.x < -10) p.x = width + 10;
+                    if (p.x > width + 10) p.x = -10;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(251, 191, 36, ${p.alpha})`;
+                    ctx.fill();
+
+                    for (let j = i + 1; j < particulas.length; j++) {
+                        const p2 = particulas[j];
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist < 125) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = `rgba(245, 158, 11, ${(1 - dist / 125) * 0.22})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.stroke();
+                        }
+                    }
+
+                    if (mouse.active) {
+                        const mdx = mouse.x - p.x;
+                        const mdy = mouse.y - p.y;
+                        const mdist = Math.hypot(mdx, mdy);
+                        if (mdist < 160) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(mouse.x, mouse.y);
+                            ctx.strokeStyle = `rgba(251, 191, 36, ${(1 - mdist / 160) * 0.35})`;
+                            ctx.lineWidth = 1;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                loginAnimFrame = requestAnimationFrame(desenhar);
+            }
+            desenhar();
+        }
+
+        function pararAnimacaoLogin() {
+            if (loginAnimFrame) {
+                cancelAnimationFrame(loginAnimFrame);
+                loginAnimFrame = null;
+            }
+        }
+
+        // ==========================================
+        // DADOS PADRÃO DO PAINEL
+        // ==========================================
         const defaultInsumos = [
             { cat: "Mesa de Frios", nome: "Parmesão", qtd: 0.020, und: "Kg", preco: 41.90 },
             { cat: "Mesa de Frios", nome: "Mussarela", qtd: 0.020, und: "Kg", preco: 34.90 },
@@ -864,7 +1138,6 @@
             { cat: "Bebidas Open Bar", nome: "Água Mineral / c/ Gás (500ml)", qtd: 1.5, und: "Garrafa", preco: 2.15 }
         ];
 
-        // 2. CUSTOS FIXOS
         const defaultFixos = [
             { item: "Atração Musical", desc: "Banda BASF + DJ completo com som/luz", qtd: 1, preco: 4300.00 },
             { item: "Infraestrutura", desc: "Locação de Tenda Coberta externa", qtd: 1, preco: 0.00 },
@@ -875,7 +1148,6 @@
             { item: "Marketing / Tráfego Pago", desc: "Campanhas patrocinadas, impulsionamento e divulgação Réveillon", qtd: 1, preco: 0.00 }
         ];
 
-        // 3. LOTES E FAIXAS ETÁRIAS
         const defaultLotes = [
             { categoria: "Adulto", lote: "Lote Relâmpago", preco: 420.00, qtd: 0 },
             { categoria: "Jovens (10 a 17 anos - 80%)", lote: "Relâmpago (10-17 anos)", preco: 336.00, qtd: 0 },
@@ -900,7 +1172,6 @@
             { categoria: "Crianças (até 3 anos)", lote: "Gratuito (Até 3 anos)", preco: 0.00, qtd: 0 }
         ];
 
-        // 4. COORDENADAS PERCENTUAIS (%) SOBRE AS PLANTAS OFICIAIS (MAPA 01 E MAPA 02)
         const defaultCoordenadasMesas = {
             pub: [
                 { num: "41", lug: 4, x: 65.1, y: 15.8 },
@@ -956,12 +1227,12 @@
             ]
         };
 
-        // CARREGAMENTO DO ESTADO
         let dadosInsumos = defaultInsumos;
         let dadosFixos = JSON.parse(JSON.stringify(defaultFixos));
         let dadosLotes = JSON.parse(JSON.stringify(defaultLotes));
         let coordenadasMesas = JSON.parse(JSON.stringify(defaultCoordenadasMesas));
         let listaVendas = [];
+        let filtroStatusVendas = 'todos';
 
         try {
             const rawInsumos = localStorage.getItem('cm_insumos');
@@ -1003,11 +1274,131 @@
         }
 
         // ==========================================
-        // CONEXÃO SUPABASE (SINCRONIZAÇÃO EM NUVEM)
+        // CONEXÃO SUPABASE + AUTENTICAÇÃO EXCLUSIVA
         // ==========================================
         const SUPABASE_URL = "https://tcrullscobytrhfgrdcn.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable__cDKGMVyF6tgdPsuX6SDZQ_-XDhrmSo";
+        const EMAIL_ADMIN_AUTORIZADO = "administracao@cervejariaescolamirante.com.br";
         const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+        let realtimeCanal = null;
+
+        function alternarVisibilidadeSenha() {
+            const input = document.getElementById('login-senha');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function exibirFeedbackLogin(tipo, mensagem) {
+            const box = document.getElementById('login-feedback');
+            const card = document.getElementById('login-card-box');
+            box.classList.remove('hidden', 'bg-rose-500/15', 'text-rose-300', 'border-rose-500/40', 'bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/40');
+
+            if (tipo === 'erro') {
+                box.classList.add('bg-rose-500/15', 'text-rose-300', 'border-rose-500/40');
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
+            } else {
+                box.classList.add('bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/40');
+            }
+            box.innerText = mensagem;
+        }
+
+        function desbloquearPainel(instantaneo = false) {
+            const loginScreen = document.getElementById('login-screen');
+            const appShell = document.getElementById('app-shell');
+
+            appShell.classList.remove('hidden');
+            renderAll();
+            iniciarRealtimeSupabase();
+            carregarDadosSupabase();
+
+            if (instantaneo) {
+                loginScreen.classList.add('hidden');
+                pararAnimacaoLogin();
+            } else {
+                document.getElementById('hud-ring-outer').classList.add('animate-hud-fast');
+                document.getElementById('hud-ring-inner').classList.add('animate-hud-fast');
+                loginScreen.classList.add('login-exit');
+                setTimeout(() => {
+                    loginScreen.classList.add('hidden');
+                    pararAnimacaoLogin();
+                }, 650);
+            }
+        }
+
+        async function fazerLogout() {
+            if (sb) await sb.auth.signOut();
+            if (realtimeCanal && sb) {
+                sb.removeChannel(realtimeCanal);
+                realtimeCanal = null;
+            }
+            const loginScreen = document.getElementById('login-screen');
+            const appShell = document.getElementById('app-shell');
+            loginScreen.classList.remove('hidden', 'login-exit');
+            appShell.classList.add('hidden');
+            document.getElementById('login-senha').value = '';
+            document.getElementById('login-feedback').classList.add('hidden');
+            iniciarAnimacaoLogin();
+        }
+
+        document.getElementById('form-login').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-senha').value;
+            const btn = document.getElementById('btn-login-submit');
+            const btnTexto = document.getElementById('btn-login-texto');
+
+            if (email !== EMAIL_ADMIN_AUTORIZADO) {
+                exibirFeedbackLogin('erro', 'Acesso negado: usuário não autorizado para este painel.');
+                return;
+            }
+
+            if (!sb) {
+                exibirFeedbackLogin('erro', 'Biblioteca do Supabase não carregou. Verifique sua conexão.');
+                return;
+            }
+
+            btn.disabled = true;
+            btnTexto.innerText = 'Autenticando...';
+
+            try {
+                const { data, error } = await sb.auth.signInWithPassword({ email, password });
+                if (error) {
+                    exibirFeedbackLogin('erro', 'Credenciais inválidas. Verifique o e-mail e a senha.');
+                    btn.disabled = false;
+                    btnTexto.innerText = 'Desbloquear Painel';
+                    return;
+                }
+
+                if (data?.user?.email?.toLowerCase() === EMAIL_ADMIN_AUTORIZADO) {
+                    exibirFeedbackLogin('ok', 'Acesso autorizado! Carregando dados da nuvem...');
+                    btnTexto.innerText = 'Acesso Liberado';
+                    setTimeout(() => desbloquearPainel(false), 350);
+                }
+            } catch (err) {
+                console.error(err);
+                exibirFeedbackLogin('erro', 'Falha de comunicação com o servidor de autenticação.');
+                btn.disabled = false;
+                btnTexto.innerText = 'Desbloquear Painel';
+            }
+        });
+
+        async function verificarSessaoInicial() {
+            if (!sb) {
+                iniciarAnimacaoLogin();
+                return;
+            }
+            try {
+                const { data: { session } } = await sb.auth.getSession();
+                if (session && session.user && session.user.email.toLowerCase() === EMAIL_ADMIN_AUTORIZADO) {
+                    desbloquearPainel(true);
+                } else {
+                    iniciarAnimacaoLogin();
+                }
+            } catch (e) {
+                iniciarAnimacaoLogin();
+            }
+        }
 
         function atualizarBadgeBanco(status, texto) {
             const badge = document.getElementById('db-status-badge');
@@ -1022,7 +1413,6 @@
         }
 
         async function salvarDados(vendaEspecifica = null) {
-            // 1. Mantém backup imediato no navegador
             try {
                 localStorage.setItem('cm_insumos', JSON.stringify(dadosInsumos));
                 localStorage.setItem('cm_fixos', JSON.stringify(dadosFixos));
@@ -1033,14 +1423,13 @@
                 console.error("Erro ao salvar no localStorage", e);
             }
 
-            if (!sb || SUPABASE_URL.includes("SEU-PROJETO")) {
-                atualizarBadgeBanco('erro', 'Local (Configure Supabase)');
+            if (!sb) {
+                atualizarBadgeBanco('erro', 'Local');
                 return;
             }
 
             atualizarBadgeBanco('sync', 'Salvando...');
             try {
-                // Salva configurações gerais
                 const configs = [
                     { chave: 'insumos', dados: dadosInsumos, updated_at: new Date().toISOString() },
                     { chave: 'fixos', dados: dadosFixos, updated_at: new Date().toISOString() },
@@ -1050,7 +1439,6 @@
                 const { error: errCfg } = await sb.from('reveillon_config').upsert(configs, { onConflict: 'chave' });
                 if (errCfg) throw errCfg;
 
-                // Se foi passada uma venda específica (nova ou editada), salva só ela
                 if (vendaEspecifica) {
                     const { error: errVenda } = await sb.from('reveillon_vendas').upsert({
                         id: vendaEspecifica.id,
@@ -1058,7 +1446,6 @@
                     }, { onConflict: 'id' });
                     if (errVenda) throw errVenda;
                 } else if (listaVendas.length > 0) {
-                    // Sincroniza todas as vendas existentes
                     const rowsVendas = listaVendas.map(v => ({ id: v.id, dados: v }));
                     const { error: errVendas } = await sb.from('reveillon_vendas').upsert(rowsVendas, { onConflict: 'id' });
                     if (errVendas) throw errVendas;
@@ -1072,10 +1459,7 @@
         }
 
         async function carregarDadosSupabase() {
-            if (!sb || SUPABASE_URL.includes("SEU-PROJETO")) {
-                atualizarBadgeBanco('erro', 'Modo Local');
-                return;
-            }
+            if (!sb) return;
 
             atualizarBadgeBanco('sync', 'Sincronizando...');
             try {
@@ -1090,7 +1474,6 @@
                         if (row.chave === 'mapa_coords') coordenadasMesas = row.dados;
                     });
                 } else {
-                    // Primeira vez conectando: sobe os dados atuais para o banco
                     await salvarDados();
                 }
 
@@ -1103,11 +1486,9 @@
                 if (vendasData && vendasData.length > 0) {
                     listaVendas = vendasData.map(row => row.dados);
                 } else if (listaVendas.length > 0) {
-                    // Migra vendas que estavam só no navegador para o Supabase
                     await salvarDados();
                 }
 
-                // Atualiza cache local e re-renderiza tudo
                 localStorage.setItem('cm_insumos', JSON.stringify(dadosInsumos));
                 localStorage.setItem('cm_fixos', JSON.stringify(dadosFixos));
                 localStorage.setItem('cm_lotes', JSON.stringify(dadosLotes));
@@ -1122,14 +1503,17 @@
             }
         }
 
-        // Escuta atualizações em tempo real de outros dispositivos
-        if (sb && !SUPABASE_URL.includes("SEU-PROJETO")) {
-            sb.channel('reveillon-realtime')
+        function iniciarRealtimeSupabase() {
+            if (!sb || realtimeCanal) return;
+            realtimeCanal = sb.channel('reveillon-realtime')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'reveillon_vendas' }, () => carregarDadosSupabase())
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'reveillon_config' }, () => carregarDadosSupabase())
                 .subscribe();
         }
 
+        // ==========================================
+        // NAVEGAÇÃO E CÁLCULOS FINANCEIROS
+        // ==========================================
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.querySelectorAll('.tab-btn').forEach(el => {
@@ -1266,8 +1650,6 @@
             });
 
             document.getElementById('total-fixos-badge').innerText = `R$ ${totalFixos.toFixed(2)}`;
-
-            // Atualiza Cards Estratégicos da Aba Custos Fixos
             document.getElementById('fixos-card-total').innerText = `R$ ${totalFixos.toFixed(2)}`;
             const ativosCount = dadosFixos.filter(f => (f.qtd * f.preco) > 0).length;
             document.getElementById('fixos-card-itens-sub').innerText = `${ativosCount} de ${dadosFixos.length} itens com custo ativo`;
@@ -1440,9 +1822,8 @@
         }
 
         // ==========================================
-        // CONTROLE DE VENDAS, INGRESSO INDIVIDUAL E CRÉDITO +10%
+        // CONTROLE DE VENDAS & MAPA INTERATIVO
         // ==========================================
-
         function gerarOptionsLotesHTML(selectedValue = "") {
             return dadosLotes.map(l => {
                 const val = `${l.lote}|${l.preco}|${l.categoria}`;
@@ -1565,33 +1946,16 @@
             `;
         }
 
-        // ==========================================
-        // MAPA INTERATIVO SOBRE AS PLANTAS PDF OFICIAIS (PDF.JS)
-        // ==========================================
         let modoMapaAtual = 'cadastro';
         let vendaIdParaVincularMesa = null;
-        let andarMapaAtual = 'pub'; // 'pub' | 'restaurante'
+        let andarMapaAtual = 'pub';
         let modoCalibracaoAtivo = false;
         let pinoArrastandoNum = null;
         const pdfBuffersManuais = { pub: null, restaurante: null };
 
         const caminhosCandidatosPDF = {
-            pub: [
-                'src/MAPA DE MESAS 01_3.pdf',
-                'MAPA DE MESAS 01_3.pdf',
-                'src/mapa-pub.pdf',
-                'mapa-pub.pdf',
-                'src/MAPA DE MESAS 01.pdf',
-                'MAPA DE MESAS 01.pdf'
-            ],
-            restaurante: [
-                'src/MAPA DE MESAS 02_3.pdf',
-                'MAPA DE MESAS 02_3.pdf',
-                'src/mapa-restaurante.pdf',
-                'mapa-restaurante.pdf',
-                'src/MAPA DE MESAS 02.pdf',
-                'MAPA DE MESAS 02.pdf'
-            ]
+            pub: ['src/MAPA DE MESAS 01_3.pdf', 'MAPA DE MESAS 01_3.pdf', 'src/mapa-pub.pdf', 'mapa-pub.pdf'],
+            restaurante: ['src/MAPA DE MESAS 02_3.pdf', 'MAPA DE MESAS 02_3.pdf', 'src/mapa-restaurante.pdf', 'mapa-restaurante.pdf']
         };
 
         async function renderizarPDFNoCanvas(pdfSource) {
@@ -1603,7 +1967,7 @@
             const pdf = await loadingTask.promise;
             const page = await pdf.getPage(1);
 
-            const scale = 2.0; // Alta definição
+            const scale = 2.0;
             const viewport = page.getViewport({ scale });
             const context = canvas.getContext('2d');
 
@@ -1627,29 +1991,21 @@
             fallbackEl.classList.add('hidden');
             loadingEl.classList.remove('hidden');
 
-            // 1. Se o usuário já carregou um PDF manualmente nesta sessão para este andar, usa ele direto
             if (pdfBuffersManuais[andar]) {
                 try {
                     await renderizarPDFNoCanvas({ data: pdfBuffersManuais[andar].slice(0) });
                     return;
-                } catch (err) {
-                    console.warn("Erro ao re-renderizar PDF manual:", err);
-                }
+                } catch (err) {}
             }
 
-            // 2. Tenta carregar automaticamente dos caminhos esperados no projeto (Vercel / servidor local)
             const candidatos = caminhosCandidatosPDF[andar] || [];
             for (const path of candidatos) {
                 try {
-                    const urlCodificada = encodeURI(path);
-                    await renderizarPDFNoCanvas(urlCodificada);
-                    return; // Sucesso!
-                } catch (err) {
-                    // Tenta o próximo caminho candidato
-                }
+                    await renderizarPDFNoCanvas(encodeURI(path));
+                    return;
+                } catch (err) {}
             }
 
-            // 3. Se nenhum caminho respondeu (ex: abertura direta file:// sem servidor), exibe botão para abrir PDF local
             loadingEl.classList.add('hidden');
             fallbackEl.classList.remove('hidden');
             renderizarPlantaMesas();
@@ -1666,7 +2022,7 @@
                 try {
                     await renderizarPDFNoCanvas({ data: buffer.slice(0) });
                 } catch (err) {
-                    alert("Não foi possível ler este arquivo PDF. Verifique se o arquivo não está corrompido.");
+                    alert("Não foi possível ler este arquivo PDF.");
                 }
             };
             reader.readAsArrayBuffer(file);
@@ -1679,11 +2035,7 @@
                 if (v.mesa && v.mesa !== 'A definir' && v.mesa.trim() !== '') {
                     const matchNum = v.mesa.match(/\d+/);
                     const chave = matchNum ? matchNum[0].padStart(2, '0') : v.mesa.trim();
-                    ocupadas[chave] = {
-                        titular: v.nome,
-                        qtd: v.qtd || 1,
-                        vendaId: v.id
-                    };
+                    ocupadas[chave] = { titular: v.nome, qtd: v.qtd || 1, vendaId: v.id };
                 }
             });
             return ocupadas;
@@ -1691,12 +2043,10 @@
 
         function getMesaSelecionadaAtual() {
             if (modoMapaAtual === 'cadastro') {
-                const val = document.getElementById('v-mesa').value;
-                const m = val.match(/\d+/);
+                const m = document.getElementById('v-mesa').value.match(/\d+/);
                 return m ? m[0].padStart(2, '0') : '';
             } else if (modoMapaAtual === 'edicao') {
-                const val = document.getElementById('edit-mesa').value;
-                const m = val.match(/\d+/);
+                const m = document.getElementById('edit-mesa').value.match(/\d+/);
                 return m ? m[0].padStart(2, '0') : '';
             } else if (modoMapaAtual === 'direto' && vendaIdParaVincularMesa) {
                 const v = listaVendas.find(item => item.id === vendaIdParaVincularMesa);
@@ -1734,13 +2084,9 @@
                     classes += "bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-white z-10 ";
                 }
 
-                if (modoCalibracaoAtivo) {
-                    classes += "cursor-move ring-2 ring-indigo-500 ";
-                } else if (isOcupada) {
-                    classes += "cursor-not-allowed ";
-                } else {
-                    classes += "cursor-pointer ";
-                }
+                if (modoCalibracaoAtivo) classes += "cursor-move ring-2 ring-indigo-500 ";
+                else if (isOcupada) classes += "cursor-not-allowed ";
+                else classes += "cursor-pointer ";
 
                 const clickAction = (!modoCalibracaoAtivo && !isOcupada)
                     ? `onclick="selecionarMesaMapa('Mesa ${m.num} (${nomeSetor})')"`
@@ -1867,7 +2213,7 @@
                 const v = listaVendas.find(item => item.id === vendaIdParaVincularMesa);
                 if (v) {
                     v.mesa = mesaTexto || "A definir";
-                    salvarDados();
+                    salvarDados(v);
                     renderVendas();
                 }
             }
@@ -1875,117 +2221,235 @@
         }
 
         // ==========================================
-        // RENDERIZAÇÃO DA TABELA DE VENDAS & EDIÇÃO
+        // FILTROS E RENDERIZAÇÃO MODERNA DA LISTAGEM
         // ==========================================
+        function setFiltroStatusVendas(status) {
+            filtroStatusVendas = status;
+            ['todos', 'pago', 'pendente'].forEach(st => {
+                const btn = document.getElementById(`filtro-btn-${st}`);
+                if (!btn) return;
+                if (st === status) {
+                    btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition";
+                } else {
+                    btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition";
+                }
+            });
+            renderVendas();
+        }
+
+        function obterIniciais(nome) {
+            if (!nome) return "CM";
+            const partes = nome.trim().split(/\s+/);
+            if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+            return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+        }
 
         function renderVendas() {
             popularSelectLotesVendas();
-            const tbody = document.getElementById('tabela-vendas-body');
-            if (!tbody) return;
+            const container = document.getElementById('lista-vendas-cards');
+            if (!container) return;
 
-            tbody.innerHTML = '';
             let totalArrecadado = 0;
+            let totalPago = 0;
+            let totalPendente = 0;
             let totalConvites = 0;
             let totalTransacoes = listaVendas.length;
 
             let pgtoTotais = { "Pix": 0, "Cartão de Crédito": 0, "Cartão de Débito": 0, "Dinheiro": 0 };
 
-            if (!listaVendas || listaVendas.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="8" class="py-8 text-center text-slate-500 text-xs">
-                            Nenhuma venda registrada até o momento. Cadastre as compras no formulário acima.
-                        </td>
-                    </tr>
+            // Calcula totais globais
+            listaVendas.forEach((v) => {
+                let valorVenda = v.valorTotal || (v.valor * (v.qtd || 1)) || 0;
+                let qtdConvites = v.qtd || 1;
+                let formaPgto = v.formaPgto || "Pix";
+                let statusPgto = v.statusPgto || "Pendente";
+
+                totalArrecadado += valorVenda;
+                totalConvites += qtdConvites;
+
+                if (statusPgto === 'Pago') totalPago += valorVenda;
+                else totalPendente += valorVenda;
+
+                if (pgtoTotais.hasOwnProperty(formaPgto)) pgtoTotais[formaPgto] += valorVenda;
+                else pgtoTotais["Pix"] += valorVenda;
+            });
+
+            // Aplica busca e filtro de status na exibição
+            const termoBusca = (document.getElementById('filtro-vendas-busca')?.value || '').trim().toLowerCase();
+            const vendasFiltradas = listaVendas.filter((v) => {
+                const statusPgto = (v.statusPgto || 'Pendente').toLowerCase();
+                if (filtroStatusVendas === 'pago' && statusPgto !== 'pago') return false;
+                if (filtroStatusVendas === 'pendente' && statusPgto !== 'pendente') return false;
+
+                if (termoBusca) {
+                    const nomesAcomp = (v.acompanhantes || []).map(a => `${a.nome} ${a.doc}`).join(' ');
+                    const textoAlvo = `${v.nome} ${v.cpf} ${v.tel || ''} ${v.mesa || ''} ${v.endereco || ''} ${nomesAcomp}`.toLowerCase();
+                    if (!textoAlvo.includes(termoBusca)) return false;
+                }
+                return true;
+            });
+
+            if (vendasFiltradas.length === 0) {
+                container.innerHTML = `
+                    <div class="py-12 px-4 text-center rounded-2xl bg-[#050811]/70 border border-dashed border-slate-800 space-y-1.5">
+                        <p class="text-sm font-bold text-slate-300">
+                            ${listaVendas.length === 0 ? 'Nenhuma venda registrada até o momento' : 'Nenhuma reserva encontrada com este filtro'}
+                        </p>
+                        <p class="text-xs text-slate-500">
+                            ${listaVendas.length === 0 ? 'Cadastre as compras no formulário acima para começar.' : 'Tente limpar a busca ou selecionar "Todos".'}
+                        </p>
+                    </div>
                 `;
             } else {
-                listaVendas.forEach((v) => {
-                    let valorVenda = v.valorTotal || (v.valor * (v.qtd || 1)) || 0;
-                    let qtdConvites = v.qtd || 1;
-                    let cpfFormatado = v.cpf || "Não informado";
-                    let enderecoFormatado = v.endereco || "Endereço pendente";
-                    let formaPgto = v.formaPgto || "Pix";
-                    let statusNF = v.statusNF || "Pendente";
-                    let mesaExibicao = (v.mesa && v.mesa.trim() !== '' && v.mesa !== 'A definir') ? v.mesa : 'A definir';
-                    let isMesaDefinida = mesaExibicao !== 'A definir';
+                container.innerHTML = vendasFiltradas.map((v) => {
+                    const valorVenda = v.valorTotal || (v.valor * (v.qtd || 1)) || 0;
+                    const qtdConvites = v.qtd || 1;
+                    const cpfFormatado = v.cpf || "Não informado";
+                    const telFormatado = (v.tel && v.tel !== "(32) S/N") ? v.tel : "";
+                    const enderecoFormatado = v.endereco || "Endereço pendente";
+                    const formaPgto = v.formaPgto || "Pix";
+                    const statusNF = v.statusNF || "Pendente";
+                    const statusPgto = v.statusPgto || "Pendente";
+                    const mesaExibicao = (v.mesa && v.mesa.trim() !== '' && v.mesa !== 'A definir') ? v.mesa : 'Definir Mesa';
+                    const isMesaDefinida = mesaExibicao !== 'Definir Mesa';
+                    const iniciais = obterIniciais(v.nome);
 
-                    totalArrecadado += valorVenda;
-                    totalConvites += qtdConvites;
-                    if (pgtoTotais.hasOwnProperty(formaPgto)) pgtoTotais[formaPgto] += valorVenda;
-                    else pgtoTotais["Pix"] += valorVenda;
+                    // Estilos do Status de Pagamento
+                    const isPago = statusPgto === 'Pago';
+                    const badgePgtoClass = isPago
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25 shadow-sm shadow-emerald-500/10'
+                        : 'bg-amber-500/12 text-amber-300 border-amber-500/40 hover:bg-amber-500/20';
+                    const dotPgtoClass = isPago ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse';
 
-                    let bgBadgeNF = statusNF === 'Emitida' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/10 text-amber-400 border-amber-500/30';
+                    // Estilos do Status NF
+                    const isNFEmitida = statusNF === 'Emitida';
+                    const badgeNFClass = isNFEmitida
+                        ? 'bg-sky-500/15 text-sky-300 border-sky-500/40 hover:bg-sky-500/25'
+                        : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:border-slate-500';
+                    const dotNFClass = isNFEmitida ? 'bg-sky-400' : 'bg-slate-500';
 
                     const titularCategoria = v.titularLote || v.loteText || 'Adulto';
                     let convidadosHTML = `
-                        <div class="space-y-1.5">
-                            <div class="text-[11px] text-white font-semibold leading-tight">
-                                <span class="text-amber-400 font-bold">1. ${v.nome}</span>
-                                <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300">${titularCategoria}</span>
-                            </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-white font-semibold">
+                                <span class="text-amber-400 font-black">1.</span> ${v.nome}
+                                <span class="text-[10px] text-amber-300/90 font-medium">(${titularCategoria})</span>
+                            </span>
                     `;
                     if (v.acompanhantes && v.acompanhantes.length > 0) {
-                        v.acompanhantes.forEach((ac) => {
+                        v.acompanhantes.forEach((ac, i) => {
                             const catAcomp = ac.loteText || titularCategoria;
                             convidadosHTML += `
-                                <div class="text-[11px] text-purple-200 font-medium leading-tight">
-                                    • ${ac.nome} <span class="text-slate-400 font-normal">(${ac.doc})</span>
-                                    <span class="ml-1 px-1.5 py-0.5 rounded bg-purple-500/15 border border-purple-500/30 text-[10px] text-purple-300">${catAcomp}</span>
-                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/25 text-[11px] text-purple-100 font-medium" title="Doc: ${ac.doc}">
+                                    <span class="text-purple-400 font-bold">${i + 2}.</span> ${ac.nome}
+                                    <span class="text-[10px] text-purple-300/90">(${catAcomp})</span>
+                                </span>
                             `;
                         });
                     }
                     convidadosHTML += `</div>`;
 
-                    let pgtoHTML = `<span class="text-xs text-slate-300 font-semibold block">${formaPgto}</span>`;
+                    let parcelaDetalhe = '';
                     if (formaPgto === 'Cartão de Crédito') {
                         const parc = v.parcelas || 1;
                         const valParc = valorVenda / parc;
-                        pgtoHTML += `<span class="text-[10px] text-amber-400 font-bold block">${parc}x R$ ${valParc.toFixed(2)} (+10%)</span>`;
+                        parcelaDetalhe = `<span class="text-[10px] text-amber-400 font-bold block">${parc}x R$ ${valParc.toFixed(2)} (+10%)</span>`;
                     }
 
-                    tbody.innerHTML += `
-                        <tr class="hover:bg-slate-800/40 transition align-top">
-                            <td class="py-3 px-3">
-                                <span class="font-bold text-white block">${v.nome}</span>
-                                <span class="text-[11px] text-slate-400 font-mono block">CPF: ${cpfFormatado}</span>
-                                <span class="text-[10px] text-slate-500 block mt-0.5 max-w-[200px] truncate" title="${enderecoFormatado}">📍 ${enderecoFormatado}</span>
-                            </td>
-                            <td class="py-3 px-3">${convidadosHTML}</td>
-                            <td class="py-3 px-3 text-center">
-                                <button type="button" onclick="abrirMapaMesas('direto', ${v.id})" title="Clique para definir ou trocar mesa no mapa" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${isMesaDefinida ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25' : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:border-amber-500/40 hover:text-amber-300'}">
-                                    ${mesaExibicao}
-                                </button>
-                            </td>
-                            <td class="py-3 px-3 text-center">
-                                <span class="px-2.5 py-0.5 bg-purple-500/10 text-purple-400 rounded-full font-black text-xs border border-purple-500/20">${qtdConvites} un</span>
-                            </td>
-                            <td class="py-3 px-3 text-center">${pgtoHTML}</td>
-                            <td class="py-3 px-3 text-right font-black text-emerald-400">R$ ${valorVenda.toFixed(2)}</td>
-                            <td class="py-3 px-3 text-center">
-                                <button onclick="alternarStatusNF(${v.id})" class="px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase border ${bgBadgeNF} transition hover:opacity-80">
-                                    ${statusNF}
-                                </button>
-                            </td>
-                            <td class="py-3 px-3 text-center">
-                                <div class="flex items-center justify-center gap-1.5">
-                                    <button type="button" onclick="abrirModalEditar(${v.id})" class="text-amber-300 hover:text-amber-200 text-xs font-bold px-2 py-1 bg-amber-500/10 border border-amber-500/30 rounded-lg transition">Editar</button>
-                                    <button type="button" onclick="removerVenda(${v.id})" class="text-rose-400 hover:text-rose-300 text-xs font-bold px-2 py-1 bg-rose-500/10 border border-rose-500/30 rounded-lg transition">Excluir</button>
+                    return `
+                        <div class="group relative bg-[#070b15]/90 hover:bg-[#0b1222] border border-slate-800/85 hover:border-amber-500/35 rounded-2xl p-4 sm:p-5 transition-all duration-200 shadow-md">
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                                
+                                <!-- Coluna 1-3: Titular, CPF, WhatsApp e Endereço -->
+                                <div class="lg:col-span-3 flex items-start gap-3 min-w-0">
+                                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-amber-600/10 border border-amber-500/35 text-amber-300 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                                        ${iniciais}
+                                    </div>
+                                    <div class="min-w-0 flex-1 space-y-1">
+                                        <h4 class="font-bold text-white text-sm truncate" title="${v.nome}">${v.nome}</h4>
+                                        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 font-mono">
+                                            <span>${cpfFormatado}</span>
+                                            ${telFormatado ? `<span class="text-slate-600">•</span><span class="text-emerald-400/90 font-sans font-medium">${telFormatado}</span>` : ''}
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 truncate" title="${enderecoFormatado}">
+                                            📍 ${enderecoFormatado}
+                                        </p>
+                                    </div>
                                 </div>
-                            </td>
-                        </tr>
+
+                                <!-- Coluna 4-6: Lista de Convidados -->
+                                <div class="lg:col-span-3">
+                                    <span class="lg:hidden text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Convidados</span>
+                                    ${convidadosHTML}
+                                </div>
+
+                                <!-- Coluna 7-8: Mesa e Quantidade de Convites -->
+                                <div class="lg:col-span-2 flex lg:flex-col items-center justify-between lg:justify-center gap-2 border-t lg:border-t-0 border-slate-800/70 pt-3 lg:pt-0">
+                                    <button type="button" onclick="abrirMapaMesas('direto', ${v.id})" title="Clique para vincular ou trocar mesa no mapa" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${isMesaDefinida ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25' : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:border-amber-500/40 hover:text-amber-300'}">
+                                        <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                        <span>${mesaExibicao}</span>
+                                    </button>
+                                    <span class="px-2.5 py-0.5 bg-purple-500/10 text-purple-300 rounded-full font-bold text-[11px] border border-purple-500/20">
+                                        ${qtdConvites} ${qtdConvites === 1 ? 'convite' : 'convites'}
+                                    </span>
+                                </div>
+
+                                <!-- Coluna 9-10: Forma de Pagamento e Total -->
+                                <div class="lg:col-span-2 flex lg:flex-col items-center lg:items-end justify-between lg:justify-center border-t lg:border-t-0 border-slate-800/70 pt-3 lg:pt-0">
+                                    <div class="lg:text-right">
+                                        <span class="text-xs font-semibold text-slate-300 block">${formaPgto}</span>
+                                        ${parcelaDetalhe}
+                                    </div>
+                                    <div class="text-base sm:text-lg font-black text-emerald-400 tracking-tight lg:mt-0.5">
+                                        R$ ${valorVenda.toFixed(2)}
+                                    </div>
+                                </div>
+
+                                <!-- Coluna 11-12: Toggles de Pagamento + NF + Ações -->
+                                <div class="lg:col-span-2 flex flex-wrap lg:flex-col items-center lg:items-end justify-between lg:justify-center gap-2 border-t lg:border-t-0 border-slate-800/70 pt-3 lg:pt-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <!-- Toggle Pagamento (Pago / Pendente) -->
+                                        <button type="button" onclick="alternarStatusPgto(${v.id})" title="Clique para alternar entre Pago e Pendente" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase border transition ${badgePgtoClass}">
+                                            <span class="w-1.5 h-1.5 rounded-full ${dotPgtoClass}"></span>
+                                            <span>${statusPgto}</span>
+                                        </button>
+
+                                        <!-- Toggle Nota Fiscal (Emitida / Pendente) -->
+                                        <button type="button" onclick="alternarStatusNF(${v.id})" title="Clique para alternar status da Nota Fiscal" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase border transition ${badgeNFClass}">
+                                            <span class="w-1.5 h-1.5 rounded-full ${dotNFClass}"></span>
+                                            <span>NF: ${statusNF}</span>
+                                        </button>
+                                    </div>
+
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" onclick="abrirModalEditar(${v.id})" class="inline-flex items-center gap-1 text-slate-300 hover:text-amber-300 text-xs font-semibold px-2.5 py-1 bg-slate-800/70 hover:bg-amber-500/15 border border-slate-700 hover:border-amber-500/40 rounded-lg transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                            <span>Editar</span>
+                                        </button>
+                                        <button type="button" onclick="removerVenda(${v.id})" title="Excluir reserva" class="inline-flex items-center justify-center text-slate-400 hover:text-rose-400 p-1.5 bg-slate-800/70 hover:bg-rose-500/15 border border-slate-700 hover:border-rose-500/40 rounded-lg transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
                     `;
-                });
+                }).join('');
             }
 
-            // Atualiza Cards Superiores
+            // Atualiza Cards Superiores e Badges da Listagem
             document.getElementById('vendas-card-total').innerText = `R$ ${totalArrecadado.toFixed(2)}`;
+            document.getElementById('vendas-card-pago-sub').innerText = `Confirmado (Pago): R$ ${totalPago.toFixed(2)}`;
             document.getElementById('vendas-card-convites').innerText = `${totalConvites} Ingressos`;
             document.getElementById('vendas-card-transacoes').innerText = `${totalTransacoes} Titulares`;
 
             let ticketMedio = totalTransacoes > 0 ? (totalArrecadado / totalTransacoes) : 0;
             document.getElementById('vendas-card-ticket').innerText = `R$ ${ticketMedio.toFixed(2)}`;
-            document.getElementById('vendas-total-arrecadado-tabela').innerText = `Total Arrecadado: R$ ${totalArrecadado.toFixed(2)}`;
+
+            document.getElementById('vendas-badge-pago').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Pagos: R$ ${totalPago.toFixed(2)}</span>`;
+            document.getElementById('vendas-badge-pendente').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Pendentes: R$ ${totalPendente.toFixed(2)}</span>`;
+            document.getElementById('vendas-total-arrecadado-tabela').innerText = `Total Geral: R$ ${totalArrecadado.toFixed(2)}`;
 
             let pctMeta = Math.min(100, Math.max(0, (totalConvites / 100) * 100));
             document.getElementById('vendas-barra-meta').style.width = `${pctMeta}%`;
@@ -2005,7 +2469,6 @@
             document.getElementById('pgto-pct-dinheiro').innerText = `${((pgtoTotais["Dinheiro"]/totalDiv)*100).toFixed(0)}%`;
         }
 
-        // SUBMIT DO FORMULÁRIO DE NOVA VENDA
         document.getElementById('form-venda').addEventListener('submit', function(e) {
             e.preventDefault();
             const nome = document.getElementById('v-nome').value;
@@ -2016,6 +2479,7 @@
             const endereco = document.getElementById('v-endereco').value;
             const qtd = parseInt(document.getElementById('v-qtd').value) || 1;
             const formaPgto = document.getElementById('v-forma-pgto').value;
+            const statusPgto = document.getElementById('v-status-pgto').value || "Pendente";
             const parcelas = formaPgto === 'Cartão de Crédito' ? (parseInt(document.getElementById('v-parcelas').value) || 1) : 1;
 
             const titularSelectVal = document.getElementById('v-titular-lote').value;
@@ -2047,7 +2511,7 @@
             const acrescimoCartao = formaPgto === 'Cartão de Crédito' ? (subtotalIngressos * 0.10) : 0;
             const valorTotal = subtotalIngressos + acrescimoCartao;
 
-            listaVendas.push({
+            const novaVenda = {
                 id: Date.now(),
                 nome,
                 cpf,
@@ -2063,12 +2527,13 @@
                 valorTotal,
                 formaPgto,
                 parcelas,
+                statusPgto,
                 statusNF: "Pendente"
-            });
+            };
 
-            salvarDados();
+            listaVendas.push(novaVenda);
+            salvarDados(novaVenda);
 
-            // Reset do formulário
             document.getElementById('v-nome').value = '';
             document.getElementById('v-cpf').value = '';
             document.getElementById('v-tel').value = '';
@@ -2076,13 +2541,13 @@
             document.getElementById('v-endereco').value = '';
             document.getElementById('v-qtd').value = '1';
             document.getElementById('v-forma-pgto').value = 'Pix';
+            document.getElementById('v-status-pgto').value = 'Pendente';
             toggleParcelamentoCredito();
             atualizarCamposAcompanhantes();
 
             renderVendas();
         });
 
-        // EDIÇÃO DE VENDA EXISTENTE
         function abrirModalEditar(id) {
             const v = listaVendas.find(item => item.id === id);
             if (!v) return;
@@ -2091,6 +2556,7 @@
             document.getElementById('edit-cpf').value = v.cpf;
             document.getElementById('edit-tel').value = v.tel || '';
             document.getElementById('edit-mesa').value = (v.mesa === 'A definir') ? '' : v.mesa;
+            document.getElementById('edit-status-pgto').value = v.statusPgto || 'Pendente';
             document.getElementById('edit-endereco').value = v.endereco || '';
             document.getElementById('modal-editar-venda').classList.remove('hidden');
         }
@@ -2109,8 +2575,9 @@
                 v.tel = document.getElementById('edit-tel').value;
                 const mesaEdit = document.getElementById('edit-mesa').value.trim();
                 v.mesa = mesaEdit !== '' ? mesaEdit : 'A definir';
+                v.statusPgto = document.getElementById('edit-status-pgto').value || 'Pendente';
                 v.endereco = document.getElementById('edit-endereco').value;
-                salvarDados();
+                salvarDados(v);
                 renderVendas();
             }
             fecharModalEditar();
@@ -2121,10 +2588,19 @@
             localStorage.setItem('cm_vendas', JSON.stringify(listaVendas));
             renderVendas();
 
-            if (sb && !SUPABASE_URL.includes("SEU-PROJETO")) {
+            if (sb) {
                 atualizarBadgeBanco('sync', 'Excluindo...');
                 const { error } = await sb.from('reveillon_vendas').delete().eq('id', id);
                 atualizarBadgeBanco(error ? 'erro' : 'ok', error ? 'Erro ao Excluir' : 'Nuvem Sincronizada');
+            }
+        }
+
+        function alternarStatusPgto(id) {
+            const venda = listaVendas.find(v => v.id === id);
+            if (venda) {
+                venda.statusPgto = (venda.statusPgto || 'Pendente') === 'Pago' ? 'Pendente' : 'Pago';
+                salvarDados(venda);
+                renderVendas();
             }
         }
 
@@ -2132,7 +2608,7 @@
             const venda = listaVendas.find(v => v.id === id);
             if (venda) {
                 venda.statusNF = venda.statusNF === 'Emitida' ? 'Pendente' : 'Emitida';
-                salvarDados();
+                salvarDados(venda);
                 renderVendas();
             }
         }
@@ -2145,11 +2621,8 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            renderAll();
-            carregarDadosSupabase();
+            verificarSessaoInicial();
         });
-
-        renderAll();
     </script>
 </body>
 </html>
