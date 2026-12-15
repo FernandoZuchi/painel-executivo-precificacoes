@@ -8,17 +8,61 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #060911; color: #f1f5f9; }
-        .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #050811; color: #f1f5f9; }
+        .font-mono-tech { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
         .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #060911; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #050811; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #334155; }
-        .glass-panel { background: rgba(13, 19, 34, 0.78); backdrop-filter: blur(16px); border: 1px solid rgba(217, 119, 6, 0.18); box-shadow: 0 20px 40px -15px rgba(0,0,0,0.5); }
-        .glass-panel-subtle { background: rgba(10, 15, 27, 0.65); border: 1px solid rgba(255, 255, 255, 0.07); }
-        .glow-amber { box-shadow: 0 0 25px -5px rgba(217, 119, 6, 0.25); }
+
+        /* ==========================================
+           ASSINATURA VISUAL FUTURISTA (HUD CARDS)
+           ========================================== */
+        .glass-panel {
+            background: linear-gradient(165deg, rgba(13, 19, 34, 0.86) 0%, rgba(7, 11, 21, 0.92) 100%);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            box-shadow: 0 20px 45px -18px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(251, 191, 36, 0.14);
+        }
+        .glass-panel-subtle {
+            background: rgba(10, 15, 27, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+        }
+        .hud-card {
+            position: relative;
+        }
+        .hud-card::before,
+        .hud-card::after {
+            content: "";
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            transition: border-color 0.25s ease;
+        }
+        .hud-card::before {
+            top: 7px;
+            left: 7px;
+            border-top: 1.5px solid rgba(251, 191, 36, 0.45);
+            border-left: 1.5px solid rgba(251, 191, 36, 0.45);
+            border-top-left-radius: 3px;
+        }
+        .hud-card::after {
+            bottom: 7px;
+            right: 7px;
+            border-bottom: 1.5px solid rgba(251, 191, 36, 0.45);
+            border-right: 1.5px solid rgba(251, 191, 36, 0.45);
+            border-bottom-right-radius: 3px;
+        }
+        .hud-card:hover::before,
+        .hud-card:hover::after {
+            border-color: rgba(251, 191, 36, 0.85);
+        }
+
+        .glow-amber { box-shadow: 0 0 28px -6px rgba(217, 119, 6, 0.28); }
         .gradient-text { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 
         /* ==========================================
@@ -195,492 +239,104 @@
          ========================================== -->
     <div id="app-shell" class="hidden min-h-screen flex flex-col">
 
-    <!-- TOP HEADER -->
-    <header class="bg-[#090e1a]/90 border-b border-amber-500/20 sticky top-0 z-40 backdrop-blur-xl">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-3.5">
-                <div class="relative">
-                    <img src="src/cervejaria_escola_mirante_logo.jpeg" alt="Logo Casa Mirante" onerror="this.style.display='none'" class="w-11 h-11 object-cover rounded-xl border border-amber-500/50 shadow-lg shadow-amber-500/20">
-                    <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-[#090e1a]"></div>
-                </div>
-                <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h1 class="text-xl font-black tracking-tight text-white">CASA MIRANTE</h1>
-                        <span id="db-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
-                            Conectando...
-                        </span>
-                        <button type="button" onclick="fazerLogout()" title="Encerrar sessão administrativa" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-800 hover:border-rose-500/40 transition">
-                            Sair
-                        </button>
+    <!-- TOP HEADER COM HUD GLOBAL DE BREAKEVEN -->
+    <header class="bg-[#080d19]/92 border-b border-amber-500/20 sticky top-0 z-40 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row justify-between items-center gap-3.5">
+            <div class="flex flex-wrap items-center justify-between w-full lg:w-auto gap-3">
+                <div class="flex items-center gap-3.5">
+                    <div class="relative">
+                        <img src="src/cervejaria_escola_mirante_logo.jpeg" alt="Logo Casa Mirante" onerror="this.style.display='none'" class="w-11 h-11 object-cover rounded-xl border border-amber-500/50 shadow-lg shadow-amber-500/20">
+                        <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-[#090e1a]"></div>
                     </div>
-                    <p class="text-xs font-semibold text-amber-400/90 tracking-wider uppercase">Engenharia Financeira • Réveillon 2026</p>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-lg sm:text-xl font-black tracking-tight text-white">CASA MIRANTE</h1>
+                            <span id="db-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+                                Conectando...
+                            </span>
+                            <button type="button" onclick="fazerLogout()" title="Encerrar sessão administrativa" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-800 hover:border-rose-500/40 transition">
+                                Sair
+                            </button>
+                        </div>
+                        <p class="text-[11px] font-semibold text-amber-400/90 tracking-wider uppercase">Engenharia Financeira • Réveillon 2026</p>
+                    </div>
+                </div>
+
+                <!-- INDICADOR GLOBAL DE BREAKEVEN NO CABEÇALHO -->
+                <div id="header-breakeven-hud" onclick="switchTab('vendas')" title="Clique para ver o Controle de Vendas e Breakeven" class="cursor-pointer bg-[#04070f] border border-amber-500/35 hover:border-amber-400 px-3.5 py-2 rounded-xl flex items-center gap-2.5 transition shadow-inner">
+                    <span id="header-be-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                    <div class="leading-tight">
+                        <span class="text-[9px] font-mono-tech uppercase tracking-widest text-slate-400 block">Ponto de Equilíbrio (Adultos)</span>
+                        <span id="header-be-texto" class="text-xs font-mono-tech font-extrabold text-amber-300">0 / 36 Adultos • Faltam 36</span>
+                    </div>
                 </div>
             </div>
             
-            <!-- NAVEGAÇÃO -->
+            <!-- NAVEGAÇÃO (4 ABAS — SEM SIMULADOR & DRE) -->
             <nav class="flex bg-[#04070f] p-1.5 rounded-xl border border-slate-800/80 text-xs sm:text-sm font-semibold overflow-x-auto max-w-full custom-scrollbar">
-                <button onclick="switchTab('guia')" id="btn-guia" class="tab-btn px-4 py-2.5 rounded-lg transition-all duration-300 bg-amber-500 text-slate-950 font-bold shadow-lg shadow-amber-500/20">Guia & Cálculos</button>
-                <button onclick="switchTab('simulador')" id="btn-simulador" class="tab-btn px-4 py-2.5 rounded-lg transition-all duration-300 text-slate-400 hover:text-white">Simulador & DRE</button>
-                <button onclick="switchTab('fb')" id="btn-fb" class="tab-btn px-4 py-2.5 rounded-lg transition-all duration-300 text-slate-400 hover:text-white">Ficha Técnica F&B</button>
-                <button onclick="switchTab('fixos')" id="btn-fixos" class="tab-btn px-4 py-2.5 rounded-lg transition-all duration-300 text-slate-400 hover:text-white">Custos Fixos</button>
-                <button onclick="switchTab('vendas')" id="btn-vendas" class="tab-btn px-4 py-2.5 rounded-lg transition-all duration-300 text-slate-400 hover:text-white">Controle de Vendas</button>
+                <button onclick="switchTab('vendas')" id="btn-vendas" class="tab-btn px-4 py-2 rounded-lg transition-all duration-300 bg-amber-500 text-slate-950 font-bold shadow-lg shadow-amber-500/20">Controle de Vendas</button>
+                <button onclick="switchTab('fb')" id="btn-fb" class="tab-btn px-4 py-2 rounded-lg transition-all duration-300 text-slate-400 hover:text-white">Ficha Técnica F&B</button>
+                <button onclick="switchTab('fixos')" id="btn-fixos" class="tab-btn px-4 py-2 rounded-lg transition-all duration-300 text-slate-400 hover:text-white">Custos Fixos</button>
+                <button onclick="switchTab('guia')" id="btn-guia" class="tab-btn px-4 py-2 rounded-lg transition-all duration-300 text-slate-400 hover:text-white">Guia & Cálculos</button>
             </nav>
         </div>
     </header>
 
+    <!-- TOAST DE FEEDBACK -->
+    <div id="toast-notificacao" class="fixed bottom-5 right-5 z-50 hidden bg-[#0d1526] border border-emerald-500/40 text-emerald-300 px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2.5 transition-all">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span id="toast-mensagem">Operação concluída com sucesso!</span>
+    </div>
+
     <!-- CONTEÚDO PRINCIPAL -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 my-8 flex-1 w-full space-y-8">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 my-7 flex-1 w-full space-y-7">
 
-        <!-- ABA 1: GUIA & CÁLCULOS -->
-        <section id="tab-guia" class="tab-content space-y-8">
-            <div class="glass-panel p-8 sm:p-10 rounded-3xl relative overflow-hidden glow-amber">
-                <div class="absolute -right-20 -top-20 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="max-w-4xl relative z-10 space-y-3">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-widest">
-                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Sistema de Inteligência Operacional
+        <!-- ==========================================
+             ABA 1 (PADRÃO): CONTROLE DE VENDAS
+             ========================================== -->
+        <section id="tab-vendas" class="tab-content space-y-6">
+
+            <!-- BARRA DE COMANDO SUPERIOR: AÇÕES RÁPIDAS -->
+            <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="toggleFormNovaVenda()" id="btn-toggle-nova-venda" class="bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black px-5 py-2.5 rounded-xl text-xs sm:text-sm transition shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2">
+                        <svg id="icone-nova-venda" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                        <span id="texto-btn-nova-venda">Nova Venda</span>
+                    </button>
+
+                    <button type="button" onclick="abrirMapaMesas('cadastro')" class="bg-[#0b1222] hover:bg-[#111b33] text-amber-300 border border-amber-500/35 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 transition">
+                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                        <span>Mapa de Mesas</span>
+                        <span id="resumo-mapa-badge" class="font-mono-tech text-[11px] px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            0 Ocupadas • 48 Livres
+                        </span>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="checkin-contador-badge" class="bg-[#090f1d] border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-mono-tech text-slate-300 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                        <span>Portaria Check-in: <strong class="text-white">0 / 0</strong></span>
                     </div>
-                    <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
-                        Governança Financeira & Precificação <span class="gradient-text">Réveillon 2026</span>
-                    </h2>
-                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed font-normal">
-                        Plataforma integrada conectando ficha técnica de insumos em tempo real, custos fixos (incluindo marketing/tráfego pago), simulação de lotes e controle comercial com mapa interativo fiel às plantas oficiais (Andar Pub e Andar Restaurante).
-                    </p>
+                    <button type="button" onclick="exportarPortariaCSV()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span>Exportar Portaria (CSV)</span>
+                    </button>
                 </div>
             </div>
 
-            <div class="space-y-4">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                        <span class="w-2 h-6 bg-amber-500 rounded-full inline-block"></span>
-                        Fluxo de Navegação e Execução
-                    </h3>
-                    <span class="text-xs text-slate-400 font-medium">4 Etapas de Gestão</span>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-                    <div class="glass-panel-subtle p-6 rounded-2xl hover:border-amber-500/40 transition duration-300 flex flex-col justify-between group">
-                        <div class="space-y-3">
-                            <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center font-extrabold text-sm group-hover:scale-110 transition">01</div>
-                            <h4 class="text-base font-bold text-white">Ficha Técnica F&B</h4>
-                            <p class="text-slate-400 text-xs leading-relaxed">Ajuste os preços unitários reais de compras. O custo por adulto é atualizado instantaneamente conforme oscilações do mercado.</p>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] font-semibold text-amber-400/90 flex items-center gap-1">Acesse a 3ª Aba ➔</div>
-                    </div>
-
-                    <div class="glass-panel-subtle p-6 rounded-2xl hover:border-amber-500/40 transition duration-300 flex flex-col justify-between group">
-                        <div class="space-y-3">
-                            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-extrabold text-sm group-hover:scale-110 transition">02</div>
-                            <h4 class="text-base font-bold text-white">Custos Fixos & Marketing</h4>
-                            <p class="text-slate-400 text-xs leading-relaxed">Configure cachê musical, freelas, ECAD, ambientação e o investimento em Marketing / Tráfego Pago.</p>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] font-semibold text-emerald-400/90 flex items-center gap-1">Acesse a 4ª Aba ➔</div>
-                    </div>
-
-                    <div class="glass-panel-subtle p-6 rounded-2xl hover:border-amber-500/40 transition duration-300 flex flex-col justify-between group">
-                        <div class="space-y-3">
-                            <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400 flex items-center justify-center font-extrabold text-sm group-hover:scale-110 transition">03</div>
-                            <h4 class="text-base font-bold text-white">Simulador & DRE</h4>
-                            <p class="text-slate-400 text-xs leading-relaxed">Simule o volume de vendas por lote e faixa etária para visualizar faturamento, deduções fiscais e lucro líquido.</p>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] font-semibold text-blue-400/90 flex items-center gap-1">Acesse a 2ª Aba ➔</div>
-                    </div>
-
-                    <div class="glass-panel-subtle p-6 rounded-2xl hover:border-amber-500/40 transition duration-300 flex flex-col justify-between group">
-                        <div class="space-y-3">
-                            <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-400 flex items-center justify-center font-extrabold text-sm group-hover:scale-110 transition">04</div>
-                            <h4 class="text-base font-bold text-white">Controle de Vendas & Mapa</h4>
-                            <p class="text-slate-400 text-xs leading-relaxed">Classifique cada convidado por faixa etária, calcule cartão (+10% em até 3x) e escolha mesas direto sobre a planta oficial em PDF.</p>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] font-semibold text-purple-400/90 flex items-center gap-1">Acesse a 5ª Aba ➔</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="glass-panel p-7 rounded-2xl flex flex-col justify-between space-y-4">
+            <!-- FORMULÁRIO DE CADASTRO RETRÁTIL (ACORDEÃO - FECHADO POR PADRÃO) -->
+            <div id="box-form-nova-venda" class="hidden glass-panel hud-card p-6 sm:p-8 rounded-2xl border border-amber-500/35">
+                <div class="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-800/80">
                     <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-md border border-amber-500/20">F&B Open Bar / Food</span>
-                        <h4 class="text-lg font-extrabold text-white mt-3 mb-2">Modelagem 5 Horas</h4>
-                        <p class="text-slate-300 text-xs leading-relaxed">Volumetria individual calculada para 5 horas de evento (22h às 03h): tábua de frios, 7 porções de salgados, massas, ceia aquecida, sobremesas e <b>2,8L de chopes artesanais</b>, espumante e drinks por convidado.</p>
-                    </div>
-                    <div class="text-xs font-semibold text-amber-400 border-t border-slate-800/80 pt-3">Totalmente sensível a aumentos de cotação.</div>
-                </div>
-
-                <div class="glass-panel p-7 rounded-2xl flex flex-col justify-between space-y-4">
-                    <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md border border-emerald-500/20">Rateio Operacional</span>
-                        <h4 class="text-lg font-extrabold text-white mt-3 mb-2">Custo Fixo por Pessoa</h4>
-                        <p class="text-slate-300 text-xs leading-relaxed">A estrutura soma <strong class="text-amber-400" id="guia-fixo-total-card">R$ 8.880,00</strong> (incluindo Marketing/Tráfego). O rateio distribui esse custo fixo pelo total de adultos simulados.</p>
-                    </div>
-                    <div class="text-xs font-semibold text-emerald-400 border-t border-slate-800/80 pt-3" id="guia-formula-rateio-card">Rateio = Custo Fixo ÷ Adultos Simulados</div>
-                </div>
-
-                <div class="glass-panel p-7 rounded-2xl flex flex-col justify-between space-y-4">
-                    <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-blue-400 bg-blue-500/10 px-2.5 py-1 rounded-md border border-blue-500/20">Deduções & Crédito</span>
-                        <h4 class="text-lg font-extrabold text-white mt-3 mb-2">Impostos e Repasse Cartão</h4>
-                        <p class="text-slate-300 text-xs leading-relaxed">Na DRE aplica-se <b>8,65%</b> (5,65% impostos + 3,00% taxas médias). No Controle de Vendas, pagamentos no <b>Cartão de Crédito</b> recebem acréscimo automático de <b>+10%</b> cobrado do cliente (em até 3x).</p>
-                    </div>
-                    <div class="text-xs font-semibold text-blue-400 border-t border-slate-800/80 pt-3">Receita Líquida DRE = Bruto - 8,65%</div>
-                </div>
-            </div>
-
-            <div class="glass-panel p-8 rounded-3xl border border-amber-500/30">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                    <div class="space-y-3 max-w-2xl">
-                        <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-bold uppercase tracking-wider">Margem de Segurança</span>
-                        <h3 class="text-2xl font-black text-white">Análise Dinâmica do Ponto de Equilíbrio</h3>
-                        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">O Ponto de Equilíbrio (Breakeven) estabelece a meta mínima de ingressos adultos para zerar os custos da festa, considerando os <span id="guia-fixo-breakeven-text" class="text-amber-400 font-bold">R$ 8.880,00</span> de custos fixos da casa.</p>
-                    </div>
-
-                    <div class="w-full md:w-auto bg-[#04070f] p-6 rounded-2xl border border-slate-800 text-center flex flex-col items-center justify-center space-y-1 min-w-[240px]">
-                        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">BREAKEVEN CALCULADO</span>
-                        <div class="text-4xl font-black text-emerald-400 my-1"><span id="guia-breakeven-num">31</span> <span class="text-base font-bold text-slate-300">Adultos</span></div>
-                        <p class="text-[11px] text-slate-400">Do 1º ao <span id="guia-breakeven-ate-num" class="font-bold text-white">31º</span> paga os custos.<br>A partir do <strong id="guia-ingresso-lucro-num" class="text-amber-400">32º</strong> é lucro limpo!</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ABA 2: SIMULADOR & DRE -->
-        <section id="tab-simulador" class="tab-content hidden space-y-8">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="glass-panel p-5 rounded-2xl">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Faturamento Bruto</span>
-                    <div id="card-faturamento" class="text-2xl font-black text-white mt-1">R$ 0,00</div>
-                    <span class="text-xs text-slate-500 mt-1 block">Projeção total de vendas</span>
-                </div>
-                <div class="glass-panel p-5 rounded-2xl">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Deduções (8,65%)</span>
-                    <div id="card-impostos" class="text-2xl font-black text-rose-400 mt-1">R$ 0,00</div>
-                    <span class="text-xs text-slate-500 mt-1 block">Impostos + Taxas Cartão/Pix</span>
-                </div>
-                <div class="glass-panel p-5 rounded-2xl">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Custo F&B Total</span>
-                    <div id="card-custo-fb" class="text-2xl font-black text-amber-400 mt-1">R$ 0,00</div>
-                    <span id="card-fb-unit-sub" class="text-xs text-slate-500 mt-1 block">R$ 0,00 / adulto</span>
-                </div>
-                <div class="glass-panel p-5 rounded-2xl">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Lucro Líquido Final</span>
-                    <div id="card-lucro" class="text-2xl font-black text-emerald-400 mt-1">R$ 0,00</div>
-                    <span id="card-margem-pct" class="text-xs text-emerald-500 font-semibold mt-1 block">Margem 0,0%</span>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div class="glass-panel p-6 rounded-2xl lg:col-span-2">
-                    <div class="flex justify-between items-center mb-6">
-                        <div>
-                            <h2 class="text-lg font-bold text-white">Simulador de Vendas por Lote</h2>
-                            <p class="text-xs text-slate-400">Insira as quantidades de ingressos para simular a DRE</p>
-                        </div>
-                        <span id="total-ingressos-badge" class="px-3 py-1 bg-amber-500/10 border border-amber-500/30 text-amber-400 rounded-full text-xs font-bold">0 Ingressos Total</span>
-                    </div>
-
-                    <div class="overflow-x-auto custom-scrollbar">
-                        <table class="w-full text-left text-sm">
-                            <thead>
-                                <tr class="border-b border-slate-800 text-xs uppercase font-semibold text-slate-400">
-                                    <th class="pb-3">Categoria / Lote</th>
-                                    <th class="pb-3 text-center">Preço (R$)</th>
-                                    <th class="pb-3 text-center">Qtd Projetada</th>
-                                    <th class="pb-3 text-right">Bruto (R$)</th>
-                                    <th class="pb-3 text-right">Líquido (R$)</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tabela-lotes-body" class="divide-y divide-slate-800/60"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="glass-panel p-6 rounded-2xl flex flex-col justify-between">
-                    <div>
-                        <h2 class="text-lg font-bold text-white mb-4">DRE Resumido do Evento</h2>
-                        <div class="space-y-3 text-sm">
-                            <div class="flex justify-between border-b border-slate-800/80 pb-2"><span class="text-slate-400">Receita Bruta Total:</span><span id="dre-rec-bruta" class="font-bold text-white">R$ 0,00</span></div>
-                            <div class="flex justify-between border-b border-slate-800/80 pb-2"><span class="text-slate-400">(-) Impostos & Cartão (8,65%):</span><span id="dre-impostos" class="font-semibold text-rose-400">R$ 0,00</span></div>
-                            <div class="flex justify-between border-b border-slate-800/80 pb-2"><span class="text-slate-300 font-medium">(=) Receita Líquida Operacional:</span><span id="dre-rec-liq" class="font-bold text-emerald-400">R$ 0,00</span></div>
-                            <div class="flex justify-between border-b border-slate-800/80 pb-2"><span class="text-slate-400">(-) Custo Total Insumos F&B:</span><span id="dre-custo-fb" class="font-semibold text-rose-400">R$ 0,00</span></div>
-                            <div class="flex justify-between border-b border-slate-800/80 pb-2"><span class="text-slate-300 font-medium">(=) Margem de Contribuição Direta:</span><span id="dre-margem-contrib" class="font-bold text-emerald-400">R$ 0,00</span></div>
-                            <div class="flex justify-between border-b border-slate-800/80 pb-2"><span class="text-slate-400">(-) Custos Fixos Totais:</span><span id="dre-custos-fixos" class="font-semibold text-rose-400">R$ 0,00</span></div>
-                        </div>
-                    </div>
-
-                    <div class="mt-6 pt-4 border-t border-slate-800 bg-[#04070f] p-4 rounded-xl space-y-2 border border-slate-800">
-                        <div class="flex justify-between items-center">
-                            <span class="text-xs font-bold text-slate-400 uppercase">LUCRO LÍQUIDO FINAL</span>
-                            <span id="dre-lucro-final" class="text-xl font-extrabold text-emerald-400">R$ 0,00</span>
-                        </div>
-                        <div class="flex justify-between items-center text-xs text-slate-400 pt-1 border-t border-slate-800/60">
-                            <span>Ponto de Equilíbrio (Breakeven):</span>
-                            <span id="dre-breakeven" class="font-bold text-amber-400">31 adultos</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div class="glass-panel p-6 rounded-2xl space-y-6">
-                    <div class="flex justify-between items-center">
-                        <h3 class="text-base font-bold text-white">Composição Visual do Faturamento</h3>
-                        <span class="text-xs font-semibold text-slate-400">Distribuição em %</span>
-                    </div>
-
-                    <div class="w-full bg-[#04070f] p-2 rounded-xl border border-slate-800">
-                        <div class="h-6 w-full rounded-lg overflow-hidden flex bg-slate-900">
-                            <div id="bar-pct-fb" class="h-full bg-amber-500 transition-all duration-500" style="width: 0%" title="F&B"></div>
-                            <div id="bar-pct-fixo" class="h-full bg-rose-500 transition-all duration-500" style="width: 0%" title="Fixos"></div>
-                            <div id="bar-pct-lucro" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%" title="Lucro"></div>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-3 text-xs">
-                        <div class="bg-[#04070f] p-3 rounded-xl border border-amber-500/20">
-                            <div class="flex items-center gap-1.5 text-amber-400 font-bold mb-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Insumos F&B</div>
-                            <div id="val-bar-fb" class="font-bold text-white text-sm">R$ 0,00</div>
-                            <div id="pct-bar-fb" class="text-[10px] text-slate-400">0.0%</div>
-                        </div>
-                        <div class="bg-[#04070f] p-3 rounded-xl border border-rose-500/20">
-                            <div class="flex items-center gap-1.5 text-rose-400 font-bold mb-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Custos Fixos</div>
-                            <div id="val-bar-fixo" class="font-bold text-white text-sm">R$ 0,00</div>
-                            <div id="pct-bar-fixo" class="text-[10px] text-slate-400">0.0%</div>
-                        </div>
-                        <div class="bg-[#04070f] p-3 rounded-xl border border-emerald-500/20">
-                            <div class="flex items-center gap-1.5 text-emerald-400 font-bold mb-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Lucro Líquido</div>
-                            <div id="val-bar-lucro" class="font-bold text-white text-sm">R$ 0,00</div>
-                            <div id="pct-bar-lucro" class="text-[10px] text-slate-400">0.0%</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="glass-panel p-6 rounded-2xl space-y-4">
-                    <div class="flex justify-between items-center mb-2">
-                        <h3 class="text-base font-bold text-white">Sobra Líquida Unitária por Lote Adulto</h3>
-                        <span class="text-xs font-semibold text-emerald-400">Após F&B e Impostos</span>
-                    </div>
-                    <div id="barras-lotes-container" class="space-y-3.5"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ABA 3: FICHA TÉCNICA F&B -->
-        <section id="tab-fb" class="tab-content hidden space-y-8">
-            <div class="glass-panel p-6 sm:p-8 rounded-2xl">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                    <div>
-                        <h2 class="text-lg font-bold text-white">Ficha Técnica Destrinchada F&B (Preços Reais)</h2>
-                        <p class="text-xs text-slate-400">Altere o preço pago por Kg/Litro/Unidade para recalcular instantaneamente o custo por pessoa (Salvo na nuvem)</p>
-                    </div>
-                    <div class="bg-amber-500/10 border border-amber-500/30 px-4 py-2 rounded-xl text-right">
-                        <span class="text-xs font-semibold text-amber-400 block uppercase">Custo F&B / Adulto</span>
-                        <span id="total-fb-badge" class="text-xl font-extrabold text-amber-400">R$ 0,00</span>
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto custom-scrollbar">
-                    <table class="w-full text-left text-sm">
-                        <thead>
-                            <tr class="border-b border-slate-800 text-xs uppercase font-semibold text-slate-400">
-                                <th class="pb-3">Categoria</th>
-                                <th class="pb-3">Insumo / Ingrediente</th>
-                                <th class="pb-3 text-center">Consumo / Pessoa</th>
-                                <th class="pb-3 text-center">Unidade</th>
-                                <th class="pb-3 text-right">Preço Unitário Pago (R$)</th>
-                                <th class="pb-3 text-right">Custo / Pessoa (R$)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabela-fb-body" class="divide-y divide-slate-800/60"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ABA 4: CUSTOS FIXOS -->
-        <section id="tab-fixos" class="tab-content hidden space-y-8">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-rose-500">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Custo Fixo Total</span>
-                    <div id="fixos-card-total" class="text-2xl font-black text-white mt-1">R$ 8.880,00</div>
-                    <span id="fixos-card-itens-sub" class="text-xs text-slate-400 mt-1 block">7 centros de custo ativos</span>
-                </div>
-
-                <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-amber-500">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Ponto de Equilíbrio</span>
-                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">Dinâmico</span>
-                    </div>
-                    <div id="fixos-card-breakeven" class="text-2xl font-black text-emerald-400 mt-1">31 Adultos</div>
-                    <span id="fixos-card-breakeven-sub" class="text-xs text-slate-400 mt-1 block">A partir do 32º ingresso é lucro</span>
-                </div>
-
-                <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-blue-500">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Rateio Fixo / Adulto</span>
-                    <div id="fixos-card-rateio" class="text-2xl font-black text-blue-400 mt-1">R$ 88,80</div>
-                    <span id="fixos-card-rateio-sub" class="text-xs text-slate-400 mt-1 block">Base 100 adultos (Meta ideal)</span>
-                </div>
-
-                <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-purple-500">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Maior Peso no Fixo</span>
-                    <div id="fixos-card-maior" class="text-lg font-black text-purple-300 mt-1 truncate">Atração Musical</div>
-                    <span id="fixos-card-maior-sub" class="text-xs text-slate-400 mt-1 block">R$ 4.300,00 (48,4% do total)</span>
-                </div>
-            </div>
-
-            <div class="glass-panel p-6 sm:p-8 rounded-2xl space-y-6">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h2 class="text-lg font-bold text-white">Estrutura de Custos Fixos (Casa Mirante)</h2>
-                        <p class="text-xs text-slate-400">Altere quantidades ou valores unitários para ver o impacto imediato no Breakeven e na DRE (Salvo na nuvem)</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <button type="button" onclick="toggleFormNovoFixo()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
-                            <span>+ Novo Custo Fixo</span>
-                        </button>
-                        <div class="bg-amber-500/10 border border-amber-500/30 px-4 py-2 rounded-xl text-right">
-                            <span class="text-xs font-semibold text-amber-400 block uppercase">Custo Fixo Total</span>
-                            <span id="total-fixos-badge" class="text-xl font-extrabold text-amber-400">R$ 8.880,00</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="box-novo-fixo" class="hidden bg-[#04070f] p-4 rounded-xl border border-emerald-500/30">
-                    <form id="form-novo-fixo" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                        <div class="sm:col-span-3">
-                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Item / Categoria *</label>
-                            <input type="text" id="nf-item" required placeholder="Ex: Gerador / Segurança" class="w-full bg-[#060911] border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none">
-                        </div>
-                        <div class="sm:col-span-4">
-                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Descrição / Detalhes</label>
-                            <input type="text" id="nf-desc" placeholder="Ex: Locação para o evento" class="w-full bg-[#060911] border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none">
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Qtd *</label>
-                            <input type="number" id="nf-qtd" min="1" value="1" required class="w-full bg-[#060911] border border-slate-800 rounded-lg px-3 py-2 text-xs text-white font-bold text-center focus:border-emerald-500 focus:outline-none">
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Valor Unit. (R$) *</label>
-                            <input type="number" id="nf-preco" step="0.01" min="0" required placeholder="0.00" class="w-full bg-[#060911] border border-slate-800 rounded-lg px-3 py-2 text-xs text-amber-400 font-bold text-right focus:border-emerald-500 focus:outline-none">
-                        </div>
-                        <div class="sm:col-span-1">
-                            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2 rounded-lg text-xs transition">Salvar</button>
-                        </div>
-                    </form>
-                </div>
-
-                <div class="overflow-x-auto custom-scrollbar">
-                    <table class="w-full text-left text-sm">
-                        <thead>
-                            <tr class="border-b border-slate-800 text-xs uppercase font-semibold text-slate-400">
-                                <th class="pb-3">Item / Fornecedor</th>
-                                <th class="pb-3">Descrição / Detalhes</th>
-                                <th class="pb-3 text-center">Qtd / Profissionais</th>
-                                <th class="pb-3 text-right">Valor Unitário (R$)</th>
-                                <th class="pb-3 text-right">Total (R$)</th>
-                                <th class="pb-3 text-right">% Fixo</th>
-                                <th class="pb-3 text-center"></th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabela-fixos-body" class="divide-y divide-slate-800/60"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ABA 5: CONTROLE DE VENDAS -->
-        <section id="tab-vendas" class="tab-content hidden space-y-8">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-amber-500">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Arrecadado</span>
-                    <div id="vendas-card-total" class="text-2xl font-black text-emerald-400 mt-1">R$ 0,00</div>
-                    <span id="vendas-card-pago-sub" class="text-xs text-slate-400 mt-1 block">Confirmado (Pago): R$ 0,00</span>
-                </div>
-                <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-purple-500">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Convites Comercializados</span>
-                    <div id="vendas-card-convites" class="text-2xl font-black text-purple-400 mt-1">0 Ingressos</div>
-                    <span class="text-xs text-slate-500 mt-1 block">Somatório total de convites</span>
-                </div>
-                <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-blue-500">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Transações / Compras</span>
-                    <div id="vendas-card-transacoes" class="text-2xl font-black text-blue-400 mt-1">0 Titulares</div>
-                    <span class="text-xs text-slate-500 mt-1 block">Compras registradas</span>
-                </div>
-                <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-emerald-500">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Ticket Médio p/ Compra</span>
-                    <div id="vendas-card-ticket" class="text-2xl font-black text-amber-400 mt-1">R$ 0,00</div>
-                    <span class="text-xs text-slate-500 mt-1 block">Valor médio por transação</span>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="glass-panel p-6 rounded-2xl space-y-4">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                Progresso de Vendas (Meta x Breakeven)
-                            </h3>
-                            <p class="text-xs text-slate-400">Metas do evento em relação à ocupação da Casa Mirante</p>
-                        </div>
-                        <span id="vendas-meta-pct" class="text-xs font-black text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/30">0% Ocupado</span>
-                    </div>
-
-                    <div class="space-y-2">
-                        <div class="w-full bg-[#04070f] p-1.5 rounded-xl border border-slate-800">
-                            <div class="h-4 w-full bg-slate-900 rounded-lg overflow-hidden relative">
-                                <div id="vendas-barra-meta" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-700 rounded-lg" style="width: 0%"></div>
-                            </div>
-                        </div>
-                        <div class="flex justify-between items-center text-[11px] font-semibold text-slate-400">
-                            <span>0 vendida</span>
-                            <span class="text-amber-400">Breakeven: <span id="vendas-meta-be-num">31</span> convites</span>
-                            <span class="text-emerald-400">Capacidade Ideal: 100 convites</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="glass-panel p-6 rounded-2xl space-y-4">
-                    <div class="flex justify-between items-center">
-                        <h3 class="text-sm font-bold text-white">Mix de Formas de Pagamento</h3>
-                        <span class="text-xs text-slate-400 font-medium">Controle de Recebíveis</span>
-                    </div>
-                    <div class="grid grid-cols-4 gap-2 text-center text-xs">
-                        <div class="bg-[#04070f] p-2.5 rounded-xl border border-slate-800/80">
-                            <span class="text-[10px] text-slate-400 font-bold block uppercase">PIX</span>
-                            <span id="pgto-val-pix" class="font-extrabold text-emerald-400 block mt-0.5">R$ 0</span>
-                            <span id="pgto-pct-pix" class="text-[9px] text-slate-500">0%</span>
-                        </div>
-                        <div class="bg-[#04070f] p-2.5 rounded-xl border border-slate-800/80">
-                            <span class="text-[10px] text-slate-400 font-bold block uppercase">CRÉDITO (+10%)</span>
-                            <span id="pgto-val-credito" class="font-extrabold text-amber-400 block mt-0.5">R$ 0</span>
-                            <span id="pgto-pct-credito" class="text-[9px] text-slate-500">0%</span>
-                        </div>
-                        <div class="bg-[#04070f] p-2.5 rounded-xl border border-slate-800/80">
-                            <span class="text-[10px] text-slate-400 font-bold block uppercase">DÉBITO</span>
-                            <span id="pgto-val-debito" class="font-extrabold text-blue-400 block mt-0.5">R$ 0</span>
-                            <span id="pgto-pct-debito" class="text-[9px] text-slate-500">0%</span>
-                        </div>
-                        <div class="bg-[#04070f] p-2.5 rounded-xl border border-slate-800/80">
-                            <span class="text-[10px] text-slate-400 font-bold block uppercase">DINHEIRO</span>
-                            <span id="pgto-val-dinheiro" class="font-extrabold text-purple-400 block mt-0.5">R$ 0</span>
-                            <span id="pgto-pct-dinheiro" class="text-[9px] text-slate-500">0%</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- FORMULÁRIO DE CADASTRO -->
-            <div class="glass-panel p-6 sm:p-8 rounded-2xl">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                    <div>
-                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                             Cadastrar Nova Venda & Lista de Convidados
                         </h2>
-                        <p class="text-xs text-slate-400">Defina a faixa etária individual de cada convidado, escolha a mesa direto na planta oficial (PDF) e configure o pagamento</p>
+                        <p class="text-xs text-slate-400">Classifique a faixa etária individual de cada convidado, vincule a mesa na planta oficial e defina o pagamento</p>
                     </div>
-                    <button type="button" onclick="abrirMapaMesas('cadastro')" class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition self-start sm:self-auto">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
-                        Ver Mapa de Mesas Interativo
+                    <button type="button" onclick="toggleFormNovaVenda()" class="text-slate-400 hover:text-white bg-slate-800/70 hover:bg-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                        Recolher ✕
                     </button>
                 </div>
                 
@@ -694,14 +350,14 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-300 mb-1">CPF do Titular *</label>
-                                <input type="text" id="v-cpf" required placeholder="000.000.000-00" oninput="mascaraCPF(this)" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition">
+                                <input type="text" id="v-cpf" required placeholder="000.000.000-00" oninput="mascaraCPF(this)" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-mono-tech text-white focus:outline-none focus:border-amber-500 transition">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-300 mb-1">WhatsApp / Telefone</label>
-                                <input type="text" id="v-tel" placeholder="(32) 99999-9999" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition">
+                                <input type="text" id="v-tel" placeholder="(32) 99999-9999" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-mono-tech text-white focus:outline-none focus:border-amber-500 transition">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">Mesa (Opcional — pode deixar em aberto)</label>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Mesa (Opcional)</label>
                                 <div class="flex gap-1.5">
                                     <input type="text" id="v-mesa" placeholder="Em aberto (A definir)" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition">
                                     <button type="button" onclick="abrirMapaMesas('cadastro')" title="Escolher no Mapa Interativo" class="px-3 py-2.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 border border-amber-500/40 rounded-xl text-xs font-bold shrink-0 transition">
@@ -723,7 +379,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-300 mb-1">Qtd Total de Convites *</label>
-                                <input type="number" id="v-qtd" min="1" max="20" value="1" required onchange="atualizarCamposAcompanhantes()" onkeyup="atualizarCamposAcompanhantes()" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-bold text-amber-400 focus:outline-none focus:border-amber-500 transition">
+                                <input type="number" id="v-qtd" min="1" max="20" value="1" required onchange="atualizarCamposAcompanhantes()" onkeyup="atualizarCamposAcompanhantes()" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-mono-tech font-bold text-amber-400 focus:outline-none focus:border-amber-500 transition">
                             </div>
                         </div>
                     </div>
@@ -759,62 +415,269 @@
                             <div>
                                 <label class="block text-xs font-semibold text-slate-300 mb-1">Confirmação do Pagamento *</label>
                                 <select id="v-status-pgto" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500 transition">
-                                    <option value="Pendente">Pendente (Aguardando)</option>
                                     <option value="Pago">Pago (Confirmado)</option>
+                                    <option value="Pendente">Pendente (Aguardando)</option>
                                 </select>
                             </div>
                             <div id="box-total-venda" class="sm:col-span-2">
                                 <label class="block text-xs font-semibold text-slate-300 mb-1">Resumo Financeiro da Compra</label>
-                                <div id="v-valor-total-preview" class="w-full bg-[#060911] border border-amber-500/30 rounded-xl px-4 py-2.5 text-base font-black text-emerald-400 flex flex-wrap items-center justify-between gap-2">
+                                <div id="v-valor-total-preview" class="w-full bg-[#060911] border border-amber-500/30 rounded-xl px-4 py-2.5 text-base font-mono-tech font-black text-emerald-400 flex flex-wrap items-center justify-between gap-2">
                                     <span>R$ 0,00</span>
                                     <span class="text-[11px] text-slate-400 font-semibold">1 convite</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="pt-2 flex justify-end">
+                        <div class="pt-2 flex justify-end gap-3">
+                            <button type="button" onclick="toggleFormNovaVenda()" class="px-5 py-3 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-slate-800/70 transition">
+                                Cancelar
+                            </button>
                             <button type="submit" class="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black px-8 py-3 rounded-xl text-sm transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
-                                Registrar Venda e Convidados
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                                Salvar Venda e Convidados
                             </button>
                         </div>
                     </div>
                 </form>
             </div>
 
-            <!-- LISTAGEM OFICIAL DE VENDAS (VISUAL MODERNO & LIMPO) -->
-            <div class="glass-panel p-6 sm:p-8 rounded-3xl space-y-6">
+            <!-- 4 KPIs SUPERIORES COM ASSINATURA HUD -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-panel hud-card p-5 rounded-2xl border-l-4 border-l-amber-500">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Arrecadado</span>
+                    <div id="vendas-card-total" class="text-2xl font-mono-tech font-black text-emerald-400 mt-1">R$ 0,00</div>
+                    <span id="vendas-card-pago-sub" class="text-xs font-mono-tech text-slate-400 mt-1 block">Confirmado: R$ 0,00</span>
+                </div>
+                <div class="glass-panel hud-card p-5 rounded-2xl border-l-4 border-l-purple-500">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Público & Breakeven</span>
+                    <div id="vendas-card-convites" class="text-2xl font-mono-tech font-black text-purple-300 mt-1">0 Convites</div>
+                    <span id="vendas-card-adultos-sub" class="text-xs font-mono-tech text-amber-400 font-semibold mt-1 block">0 Adultos (Meta BE: 36)</span>
+                </div>
+                <div class="glass-panel hud-card p-5 rounded-2xl border-l-4 border-l-blue-500">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Transações / Compras</span>
+                    <div id="vendas-card-transacoes" class="text-2xl font-mono-tech font-black text-blue-400 mt-1">0 Titulares</div>
+                    <span id="vendas-card-nf-sub" class="text-xs font-mono-tech text-slate-400 mt-1 block">0 NFs Emitidas • 0 Pendentes</span>
+                </div>
+                <div class="glass-panel hud-card p-5 rounded-2xl border-l-4 border-l-emerald-500">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Ticket Médio p/ Compra</span>
+                    <div id="vendas-card-ticket" class="text-2xl font-mono-tech font-black text-amber-400 mt-1">R$ 0,00</div>
+                    <span id="vendas-card-ticket-convite" class="text-xs font-mono-tech text-slate-400 mt-1 block">R$ 0,00 / convite</span>
+                </div>
+            </div>
+
+            <!-- BARRA SEGMENTADA DE BREAKEVEN + MIX DE PAGAMENTOS -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Barra Segmentada (7 colunas) -->
+                <div class="glass-panel hud-card p-6 rounded-2xl lg:col-span-7 flex flex-col justify-between space-y-4">
+                    <div class="flex flex-wrap justify-between items-start gap-2">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                Radar de Ponto de Equilíbrio & Ocupação
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">A linha vertical marca o empate exato de custos da casa (<span id="vendas-meta-be-num" class="text-amber-400 font-bold">36</span> adultos)</p>
+                        </div>
+                        <span id="vendas-meta-pct" class="text-xs font-mono-tech font-black text-amber-300 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/30">
+                            0 / 36 Adultos
+                        </span>
+                    </div>
+
+                    <!-- Barra Visual Segmentada com Marcador Vertical -->
+                    <div class="space-y-2.5 pt-1">
+                        <div class="flex justify-between text-[10px] font-mono-tech uppercase tracking-wider">
+                            <span class="text-amber-400/90 font-bold">◀ Zona de Cobertura de Custos</span>
+                            <span class="text-emerald-400 font-bold">Zona de Lucro Líquido ▶</span>
+                        </div>
+
+                        <div class="relative w-full bg-[#04070f] p-1.5 rounded-xl border border-slate-800">
+                            <div class="h-6 w-full bg-slate-900/95 rounded-lg overflow-hidden relative flex">
+                                <!-- Fundo sutil pós-breakeven -->
+                                <div id="vendas-zona-lucro-bg" class="absolute top-0 bottom-0 right-0 bg-emerald-500/10 border-l border-dashed border-emerald-400/40 pointer-events-none" style="width: 64%"></div>
+                                <!-- Preenchimento real -->
+                                <div id="vendas-barra-meta" class="h-full bg-gradient-to-r from-amber-500 via-amber-400 to-emerald-400 transition-all duration-700 rounded-md relative z-10" style="width: 0%"></div>
+                            </div>
+
+                            <!-- Marcador Vertical do Breakeven -->
+                            <div id="vendas-marcador-be" class="absolute top-0 bottom-0 z-20 flex flex-col items-center pointer-events-none transition-all duration-500" style="left: 36%">
+                                <div class="w-0.5 h-full bg-white shadow-[0_0_8px_#fff]"></div>
+                                <span id="vendas-tag-marcador-be" class="mt-1 px-1.5 py-0.5 rounded bg-slate-900 border border-amber-400/60 text-[9px] font-mono-tech font-extrabold text-amber-300 whitespace-nowrap shadow-md">
+                                    BE: 36 ad.
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 flex flex-wrap justify-between items-center gap-2 text-[11px] font-mono-tech">
+                            <span id="vendas-status-be-detalhe" class="font-bold text-amber-300">
+                                Faltam 36 adultos para atingir o ponto de equilíbrio
+                            </span>
+                            <span id="vendas-ocupacao-total-txt" class="text-slate-400">
+                                Ocupação Geral: <strong class="text-white">0 / 100</strong> convites
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mix de Pagamentos (5 colunas) -->
+                <div class="glass-panel hud-card p-6 rounded-2xl lg:col-span-5 flex flex-col justify-between space-y-4">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-white">Mix de Recebimentos</h3>
+                            <p class="text-xs text-slate-400">Distribuição por meio de pagamento</p>
+                        </div>
+                        <span class="text-[10px] font-mono-tech uppercase tracking-wider text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">Carteira</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 text-xs">
+                        <div class="bg-[#04070f] p-3 rounded-xl border border-slate-800/90 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-400 font-bold block uppercase">PIX</span>
+                                <span id="pgto-val-pix" class="font-mono-tech font-extrabold text-emerald-400 text-sm block mt-0.5">R$ 0</span>
+                            </div>
+                            <span id="pgto-pct-pix" class="font-mono-tech text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300">0%</span>
+                        </div>
+                        <div class="bg-[#04070f] p-3 rounded-xl border border-slate-800/90 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-400 font-bold block uppercase">CRÉDITO (+10%)</span>
+                                <span id="pgto-val-credito" class="font-mono-tech font-extrabold text-amber-400 text-sm block mt-0.5">R$ 0</span>
+                            </div>
+                            <span id="pgto-pct-credito" class="font-mono-tech text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-300">0%</span>
+                        </div>
+                        <div class="bg-[#04070f] p-3 rounded-xl border border-slate-800/90 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-400 font-bold block uppercase">DÉBITO</span>
+                                <span id="pgto-val-debito" class="font-mono-tech font-extrabold text-blue-400 text-sm block mt-0.5">R$ 0</span>
+                            </div>
+                            <span id="pgto-pct-debito" class="font-mono-tech text-[11px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-300">0%</span>
+                        </div>
+                        <div class="bg-[#04070f] p-3 rounded-xl border border-slate-800/90 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-400 font-bold block uppercase">DINHEIRO</span>
+                                <span id="pgto-val-dinheiro" class="font-mono-tech font-extrabold text-purple-400 text-sm block mt-0.5">R$ 0</span>
+                            </div>
+                            <span id="pgto-pct-dinheiro" class="font-mono-tech text-[11px] font-bold px-2 py-0.5 rounded bg-purple-500/10 text-purple-300">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MELHORIAS A & C: DRE REAL CONSOLIDADO + PAINEL DE FAIXAS ETÁRIAS -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- A: DRE Real Consolidado (7 colunas) -->
+                <div class="glass-panel hud-card p-6 rounded-2xl lg:col-span-7 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                DRE Real Consolidado (Vendas Efetivas)
+                            </h3>
+                            <p class="text-[11px] text-slate-400">Cruzamento automático entre vendas cadastradas, F&B real e custos fixos ativos</p>
+                        </div>
+                        <span id="dre-real-status-badge" class="text-[10px] font-mono-tech font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            Em Cobertura de Custos
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="bg-[#04070f] p-3 rounded-xl border border-slate-800/80">
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">(+) Receita Bruta Real</span>
+                            <span id="dre-real-bruta" class="font-mono-tech font-bold text-white text-sm mt-1 block">R$ 0,00</span>
+                        </div>
+                        <div class="bg-[#04070f] p-3 rounded-xl border border-slate-800/80">
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">(-) Deduções (8,65%)</span>
+                            <span id="dre-real-deducoes" class="font-mono-tech font-bold text-rose-400 text-sm mt-1 block">- R$ 0,00</span>
+                        </div>
+                        <div class="bg-[#04070f] p-3 rounded-xl border border-slate-800/80">
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">(=) Receita Líquida</span>
+                            <span id="dre-real-liquida" class="font-mono-tech font-bold text-sky-400 text-sm mt-1 block">R$ 0,00</span>
+                        </div>
+                        <div class="bg-[#04070f] p-3 rounded-xl border border-slate-800/80">
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">(-) Custo F&B Real</span>
+                            <span id="dre-real-fb" class="font-mono-tech font-bold text-amber-400 text-sm mt-1 block">- R$ 0,00</span>
+                        </div>
+                        <div class="bg-[#04070f] p-3 rounded-xl border border-slate-800/80">
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">(-) Custos Fixos Casa</span>
+                            <span id="dre-real-fixos" class="font-mono-tech font-bold text-rose-400 text-sm mt-1 block">- R$ 0,00</span>
+                        </div>
+                        <div id="dre-real-resultado-box" class="bg-[#04070f] p-3 rounded-xl border border-emerald-500/35">
+                            <span class="text-[10px] text-slate-300 uppercase font-extrabold block">(=) Resultado Líquido</span>
+                            <span id="dre-real-lucro" class="font-mono-tech font-black text-emerald-400 text-base mt-0.5 block">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- C: Painel de Faixas Etárias & Lotes (5 colunas) -->
+                <div class="glass-panel hud-card p-6 rounded-2xl lg:col-span-5 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800/80">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-white">Perfil do Público Confirmado</h3>
+                            <p class="text-[11px] text-slate-400">Contagem por faixa etária</p>
+                        </div>
+                        <span id="faixas-total-badge" class="font-mono-tech text-xs font-extrabold text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2.5 py-1 rounded-lg">
+                            0 Pessoas
+                        </span>
+                    </div>
+
+                    <div class="space-y-2 text-xs">
+                        <div class="flex items-center justify-between bg-[#04070f] px-3.5 py-2 rounded-xl border border-amber-500/25">
+                            <span class="font-bold text-amber-300">Adultos (Base Breakeven)</span>
+                            <span id="faixa-qtd-adulto" class="font-mono-tech font-black text-white text-sm">0</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="flex items-center justify-between bg-[#04070f] px-3 py-2 rounded-xl border border-slate-800/80">
+                                <span class="text-slate-300">Jovens (10–17)</span>
+                                <span id="faixa-qtd-jovem" class="font-mono-tech font-bold text-purple-300">0</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-[#04070f] px-3 py-2 rounded-xl border border-slate-800/80">
+                                <span class="text-slate-300">Crianças (6–10)</span>
+                                <span id="faixa-qtd-6-10" class="font-mono-tech font-bold text-sky-300">0</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-[#04070f] px-3 py-2 rounded-xl border border-slate-800/80">
+                                <span class="text-slate-300">Crianças (3–6)</span>
+                                <span id="faixa-qtd-3-6" class="font-mono-tech font-bold text-emerald-300">0</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-[#04070f] px-3 py-2 rounded-xl border border-slate-800/80">
+                                <span class="text-slate-300">Isentos (< 3 anos)</span>
+                                <span id="faixa-qtd-isento" class="font-mono-tech font-bold text-slate-400">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 LISTAGEM OFICIAL SIMÉTRICA & FUTURISTA
+                 ========================================== -->
+            <div class="glass-panel hud-card p-6 sm:p-8 rounded-3xl space-y-6">
                 <!-- Cabeçalho + Resumo Financeiro -->
                 <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 pb-5 border-b border-slate-800/80">
                     <div class="space-y-1">
                         <div class="flex items-center gap-2.5">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400"></span>
                             <h3 class="text-lg font-extrabold text-white tracking-tight">
-                                Listagem Oficial de Vendas & Lista de Convidados da Portaria
+                                Listagem Oficial de Vendas & Portaria
                             </h3>
                         </div>
                         <p class="text-xs text-slate-400">
-                            Clique nos selos de <strong class="text-emerald-400">Pagamento</strong> ou <strong class="text-amber-300">Nota Fiscal</strong> para alternar o status instantaneamente, ou clique na <strong class="text-white">Mesa</strong> para abrir o mapa.
+                            Alterne <strong class="text-emerald-400">Pagamento</strong>, <strong class="text-sky-300">Nota Fiscal</strong> ou <strong class="text-cyan-300">Check-in</strong> com 1 clique, ou clique na <strong class="text-amber-300">Mesa</strong> para abrir a planta.
                         </p>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <div id="vendas-badge-pago" class="text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-2 rounded-xl flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div id="vendas-badge-pago" class="font-mono-tech text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-2 rounded-xl flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                             <span>Pagos: R$ 0,00</span>
                         </div>
-                        <div id="vendas-badge-pendente" class="text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3.5 py-2 rounded-xl flex items-center gap-2">
+                        <div id="vendas-badge-pendente" class="font-mono-tech text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3.5 py-2 rounded-xl flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                             <span>Pendentes: R$ 0,00</span>
                         </div>
-                        <div id="vendas-total-arrecadado-tabela" class="text-xs font-extrabold text-white bg-slate-800/80 border border-slate-700 px-3.5 py-2 rounded-xl">
+                        <div id="vendas-total-arrecadado-tabela" class="font-mono-tech text-xs font-extrabold text-white bg-slate-800/85 border border-slate-700 px-3.5 py-2 rounded-xl">
                             Total: R$ 0,00
                         </div>
                     </div>
                 </div>
 
-                <!-- Barra de Busca e Filtros Rápidos -->
-                <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+                <!-- Barra de Busca e Filtros Combinados (Pagamento + NF) -->
+                <div class="flex flex-col xl:flex-row justify-between items-stretch xl:items-center gap-3">
                     <div class="relative flex-1 max-w-md">
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
@@ -824,28 +687,223 @@
                             id="filtro-vendas-busca"
                             oninput="renderVendas()"
                             placeholder="Buscar titular, acompanhante, CPF ou mesa..."
-                            class="w-full bg-[#050811] border border-slate-800 focus:border-amber-500/60 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none transition"
+                            class="w-full bg-[#04070f] border border-slate-800 focus:border-amber-500/60 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none transition"
                         >
                     </div>
 
-                    <div class="flex items-center gap-1.5 bg-[#050811] p-1 rounded-xl border border-slate-800/90 self-start sm:self-auto">
+                    <div class="flex flex-wrap items-center gap-1.5 bg-[#04070f] p-1 rounded-xl border border-slate-800/90 self-start xl:self-auto">
                         <button type="button" onclick="setFiltroStatusVendas('todos')" id="filtro-btn-todos" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">Todos</button>
                         <button type="button" onclick="setFiltroStatusVendas('pago')" id="filtro-btn-pago" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Pagos</button>
-                        <button type="button" onclick="setFiltroStatusVendas('pendente')" id="filtro-btn-pendente" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Pendentes</button>
+                        <button type="button" onclick="setFiltroStatusVendas('pendente')" id="filtro-btn-pendente" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Pgto Pendente</button>
+                        <span class="w-px h-4 bg-slate-800 mx-0.5 hidden sm:inline-block"></span>
+                        <button type="button" onclick="setFiltroStatusVendas('nf_pendente')" id="filtro-btn-nf_pendente" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">NF Pendente</button>
+                        <button type="button" onclick="setFiltroStatusVendas('nf_emitida')" id="filtro-btn-nf_emitida" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">NF Emitida</button>
                     </div>
                 </div>
 
-                <!-- Cabeçalho das Colunas (Desktop) -->
-                <div class="hidden lg:grid lg:grid-cols-12 gap-4 px-5 py-2.5 rounded-xl bg-[#050811]/90 border border-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <!-- Cabeçalho das Colunas (Desktop Simétrico 12 Colunas) -->
+                <div class="hidden lg:grid lg:grid-cols-12 gap-4 px-5 py-3 rounded-xl bg-[#04070f] border border-slate-800/90 text-[10px] font-mono-tech font-bold uppercase tracking-widest text-slate-400">
                     <div class="col-span-3">Titular & Dados Fiscais</div>
-                    <div class="col-span-3">Convidados & Ingressos</div>
-                    <div class="col-span-2 text-center">Mesa & Convites</div>
-                    <div class="col-span-2 text-right">Pagamento & Valor</div>
-                    <div class="col-span-2 text-right pr-1">Status & Ações</div>
+                    <div class="col-span-4">Convidados, Faixas & Check-in</div>
+                    <div class="col-span-2 text-center">Setor / Mesa</div>
+                    <div class="col-span-1 text-right">Valor</div>
+                    <div class="col-span-2 text-right pr-1">Governança & Ações</div>
                 </div>
 
-                <!-- Container Moderno dos Cards-Linha -->
+                <!-- Container Simétrico dos Cards-Linha -->
                 <div id="lista-vendas-cards" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             ABA 2: FICHA TÉCNICA F&B
+             ========================================== -->
+        <section id="tab-fb" class="tab-content hidden space-y-8">
+            <div class="glass-panel hud-card p-6 sm:p-8 rounded-2xl">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Ficha Técnica Destrinchada F&B (Preços Reais)</h2>
+                        <p class="text-xs text-slate-400">Altere o preço pago por Kg/Litro/Unidade para recalcular instantaneamente o custo por adulto e o Breakeven global</p>
+                    </div>
+                    <div class="bg-amber-500/10 border border-amber-500/30 px-4 py-2 rounded-xl text-right">
+                        <span class="text-[10px] font-mono-tech font-semibold text-amber-400 block uppercase">Custo F&B / Adulto</span>
+                        <span id="total-fb-badge" class="text-xl font-mono-tech font-extrabold text-amber-400">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-xs uppercase font-semibold text-slate-400">
+                                <th class="pb-3">Categoria</th>
+                                <th class="pb-3">Insumo / Ingrediente</th>
+                                <th class="pb-3 text-center">Consumo / Pessoa</th>
+                                <th class="pb-3 text-center">Unidade</th>
+                                <th class="pb-3 text-right">Preço Unitário Pago (R$)</th>
+                                <th class="pb-3 text-right">Custo / Pessoa (R$)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-fb-body" class="divide-y divide-slate-800/60"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             ABA 3: CUSTOS FIXOS (LIMPA & PADRONIZADA)
+             ========================================== -->
+        <section id="tab-fixos" class="tab-content hidden space-y-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-panel hud-card p-5 rounded-2xl border-l-4 border-l-rose-500">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Custo Fixo Total</span>
+                    <div id="fixos-card-total" class="text-2xl font-mono-tech font-black text-white mt-1">R$ 8.880,00</div>
+                    <span id="fixos-card-itens-sub" class="text-xs text-slate-400 mt-1 block">7 centros de custo ativos</span>
+                </div>
+
+                <div class="glass-panel hud-card p-5 rounded-2xl border-l-4 border-l-amber-500">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Ponto de Equilíbrio</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">Dinâmico</span>
+                    </div>
+                    <div id="fixos-card-breakeven" class="text-2xl font-mono-tech font-black text-emerald-400 mt-1">31 Adultos</div>
+                    <span id="fixos-card-breakeven-sub" class="text-xs text-slate-400 mt-1 block">A partir do 32º ingresso é lucro</span>
+                </div>
+
+                <div class="glass-panel hud-card p-5 rounded-2xl border-l-4 border-l-blue-500">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Rateio Fixo / Adulto</span>
+                    <div id="fixos-card-rateio" class="text-2xl font-mono-tech font-black text-blue-400 mt-1">R$ 88,80</div>
+                    <span id="fixos-card-rateio-sub" class="text-xs text-slate-400 mt-1 block">Base 100 adultos (Meta ideal)</span>
+                </div>
+
+                <div class="glass-panel hud-card p-5 rounded-2xl border-l-4 border-l-purple-500">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Maior Peso no Fixo</span>
+                    <div id="fixos-card-maior" class="text-lg font-black text-purple-300 mt-1 truncate">Atração Musical</div>
+                    <span id="fixos-card-maior-sub" class="text-xs font-mono-tech text-slate-400 mt-1 block">R$ 4.300,00 (48,4% do total)</span>
+                </div>
+            </div>
+
+            <div class="glass-panel hud-card p-6 sm:p-8 rounded-2xl space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Estrutura de Custos Fixos (Casa Mirante)</h2>
+                        <p class="text-xs text-slate-400">Altere quantidades ou valores unitários para atualizar o Breakeven e a DRE Real na nuvem</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="toggleFormNovoFixo()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                            <span>+ Novo Custo Fixo</span>
+                        </button>
+                        <div class="bg-amber-500/10 border border-amber-500/30 px-4 py-2 rounded-xl text-right">
+                            <span class="text-[10px] font-mono-tech font-semibold text-amber-400 block uppercase">Custo Fixo Total</span>
+                            <span id="total-fixos-badge" class="text-xl font-mono-tech font-extrabold text-amber-400">R$ 8.880,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="box-novo-fixo" class="hidden bg-[#04070f] p-4 rounded-xl border border-emerald-500/30">
+                    <form id="form-novo-fixo" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Item / Categoria *</label>
+                            <input type="text" id="nf-item" required placeholder="Ex: Gerador / Segurança" class="w-full bg-[#060911] border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Descrição / Detalhes</label>
+                            <input type="text" id="nf-desc" placeholder="Ex: Locação para o evento" class="w-full bg-[#060911] border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Qtd *</label>
+                            <input type="number" id="nf-qtd" min="1" value="1" required class="w-full bg-[#060911] border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono-tech text-white font-bold text-center focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Valor Unit. (R$) *</label>
+                            <input type="number" id="nf-preco" step="0.01" min="0" required placeholder="0.00" class="w-full bg-[#060911] border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono-tech text-amber-400 font-bold text-right focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-1">
+                            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2 rounded-lg text-xs transition">Salvar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-xs uppercase font-semibold text-slate-400">
+                                <th class="pb-3">Item / Fornecedor</th>
+                                <th class="pb-3">Descrição / Detalhes</th>
+                                <th class="pb-3 text-center">Qtd / Profissionais</th>
+                                <th class="pb-3 text-right">Valor Unitário (R$)</th>
+                                <th class="pb-3 text-right">Total (R$)</th>
+                                <th class="pb-3 text-right">% Fixo</th>
+                                <th class="pb-3 text-center"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-fixos-body" class="divide-y divide-slate-800/60"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             ABA 4: GUIA & CÁLCULOS
+             ========================================== -->
+        <section id="tab-guia" class="tab-content hidden space-y-8">
+            <div class="glass-panel hud-card p-8 sm:p-10 rounded-3xl relative overflow-hidden glow-amber">
+                <div class="absolute -right-20 -top-20 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="max-w-4xl relative z-10 space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-mono-tech font-bold uppercase tracking-widest">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Sistema de Inteligência Operacional
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+                        Governança Financeira & Precificação <span class="gradient-text">Réveillon 2026</span>
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed font-normal">
+                        Plataforma integrada conectando ficha técnica de insumos em tempo real, custos fixos (incluindo marketing/tráfego pago), DRE consolidada e controle comercial com mapa interativo fiel às plantas oficiais (Andar Pub e Andar Restaurante).
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass-panel hud-card p-7 rounded-2xl flex flex-col justify-between space-y-4">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-md border border-amber-500/20">F&B Open Bar / Food</span>
+                        <h4 class="text-lg font-extrabold text-white mt-3 mb-2">Modelagem 5 Horas</h4>
+                        <p class="text-slate-300 text-xs leading-relaxed">Volumetria individual calculada para 5 horas de evento (22h às 03h): tábua de frios, 7 porções de salgados, massas, ceia aquecida, sobremesas e <b>2,8L de chopes artesanais</b>, espumante e drinks por convidado.</p>
+                    </div>
+                    <div class="text-xs font-semibold text-amber-400 border-t border-slate-800/80 pt-3">Totalmente sensível a aumentos de cotação.</div>
+                </div>
+
+                <div class="glass-panel hud-card p-7 rounded-2xl flex flex-col justify-between space-y-4">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md border border-emerald-500/20">Rateio Operacional</span>
+                        <h4 class="text-lg font-extrabold text-white mt-3 mb-2">Custo Fixo por Pessoa</h4>
+                        <p class="text-slate-300 text-xs leading-relaxed">A estrutura soma <strong class="text-amber-400 font-mono-tech" id="guia-fixo-total-card">R$ 10.200,00</strong> (incluindo Marketing/Tráfego). O rateio distribui esse custo fixo pelo total de adultos confirmados.</p>
+                    </div>
+                    <div class="text-xs font-mono-tech font-semibold text-emerald-400 border-t border-slate-800/80 pt-3" id="guia-formula-rateio-card">Rateio = Custo Fixo ÷ Adultos</div>
+                </div>
+
+                <div class="glass-panel hud-card p-7 rounded-2xl flex flex-col justify-between space-y-4">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-blue-400 bg-blue-500/10 px-2.5 py-1 rounded-md border border-blue-500/20">Deduções & Crédito</span>
+                        <h4 class="text-lg font-extrabold text-white mt-3 mb-2">Impostos e Repasse Cartão</h4>
+                        <p class="text-slate-300 text-xs leading-relaxed">Na DRE aplica-se <b>8,65%</b> (5,65% impostos + 3,00% taxas médias). No Controle de Vendas, pagamentos no <b>Cartão de Crédito</b> recebem acréscimo automático de <b>+10%</b> cobrado do cliente (em até 3x).</p>
+                    </div>
+                    <div class="text-xs font-mono-tech font-semibold text-blue-400 border-t border-slate-800/80 pt-3">Receita Líquida DRE = Bruto - 8,65%</div>
+                </div>
+            </div>
+
+            <div class="glass-panel hud-card p-8 rounded-3xl border border-amber-500/30">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                    <div class="space-y-3 max-w-2xl">
+                        <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-bold uppercase tracking-wider">Margem de Segurança</span>
+                        <h3 class="text-2xl font-black text-white">Análise Dinâmica do Ponto de Equilíbrio</h3>
+                        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">O Ponto de Equilíbrio (Breakeven) estabelece a meta mínima de ingressos adultos para zerar os custos da festa, considerando os <span id="guia-fixo-breakeven-text" class="text-amber-400 font-mono-tech font-bold">R$ 10.200,00</span> de custos fixos da casa.</p>
+                    </div>
+
+                    <div class="w-full md:w-auto bg-[#04070f] p-6 rounded-2xl border border-slate-800 text-center flex flex-col items-center justify-center space-y-1 min-w-[240px]">
+                        <span class="text-[11px] font-mono-tech font-bold text-slate-400 uppercase tracking-widest">BREAKEVEN CALCULADO</span>
+                        <div class="text-4xl font-mono-tech font-black text-emerald-400 my-1"><span id="guia-breakeven-num">36</span> <span class="text-base font-sans font-bold text-slate-300">Adultos</span></div>
+                        <p class="text-[11px] text-slate-400">Do 1º ao <span id="guia-breakeven-ate-num" class="font-bold text-white">36º</span> paga os custos.<br>A partir do <strong id="guia-ingresso-lucro-num" class="text-amber-400">37º</strong> é lucro limpo!</p>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -945,13 +1003,13 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1">CPF do Titular *</label>
-                        <input type="text" id="edit-cpf" required oninput="mascaraCPF(this)" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none">
+                        <input type="text" id="edit-cpf" required oninput="mascaraCPF(this)" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2 text-sm font-mono-tech text-white focus:border-amber-500 focus:outline-none">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1">Telefone / WhatsApp</label>
-                        <input type="text" id="edit-tel" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none">
+                        <input type="text" id="edit-tel" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3.5 py-2 text-sm font-mono-tech text-white focus:border-amber-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1">Mesa Vinculada</label>
@@ -963,8 +1021,8 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1">Status Pagamento</label>
                         <select id="edit-status-pgto" class="w-full bg-[#060911] border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none">
-                            <option value="Pendente">Pendente</option>
                             <option value="Pago">Pago</option>
+                            <option value="Pendente">Pendente</option>
                         </select>
                     </div>
                 </div>
@@ -984,6 +1042,40 @@
     <script>
         if (window.pdfjsLib) {
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        // ==========================================
+        // TOAST & ACORDEÃO DO FORMULÁRIO
+        // ==========================================
+        function mostrarToast(msg) {
+            const toast = document.getElementById('toast-notificacao');
+            const texto = document.getElementById('toast-mensagem');
+            if (!toast || !texto) return;
+            texto.innerText = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        function toggleFormNovaVenda(forcarEstado = null) {
+            const box = document.getElementById('box-form-nova-venda');
+            const icone = document.getElementById('icone-nova-venda');
+            const texto = document.getElementById('texto-btn-nova-venda');
+            if (!box) return;
+
+            const deveAbrir = forcarEstado !== null ? forcarEstado : box.classList.contains('hidden');
+            if (deveAbrir) {
+                box.classList.remove('hidden');
+                if (icone) icone.classList.add('rotate-45');
+                if (texto) texto.innerText = 'Fechar Formulário';
+                box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                box.classList.add('hidden');
+                if (icone) icone.classList.remove('rotate-45');
+                if (texto) texto.innerText = 'Nova Venda';
+            }
         }
 
         // ==========================================
@@ -1308,7 +1400,7 @@
             const appShell = document.getElementById('app-shell');
 
             appShell.classList.remove('hidden');
-            renderAll();
+            switchTab('vendas');
             iniciarRealtimeSupabase();
             carregarDadosSupabase();
 
@@ -1512,7 +1604,7 @@
         }
 
         // ==========================================
-        // NAVEGAÇÃO E CÁLCULOS FINANCEIROS
+        // NAVEGAÇÃO & MOTORES DE CÁLCULO
         // ==========================================
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
@@ -1520,11 +1612,13 @@
                 el.classList.remove('bg-amber-500', 'text-slate-950', 'shadow-lg', 'shadow-amber-500/20', 'font-bold');
                 el.classList.add('text-slate-400');
             });
-            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const targetTab = document.getElementById(`tab-${tabId}`);
             const activeBtn = document.getElementById(`btn-${tabId}`);
-            activeBtn.classList.remove('text-slate-400');
-            activeBtn.classList.add('bg-amber-500', 'text-slate-950', 'shadow-lg', 'shadow-amber-500/20', 'font-bold');
-            
+            if (targetTab) targetTab.classList.remove('hidden');
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400');
+                activeBtn.classList.add('bg-amber-500', 'text-slate-950', 'shadow-lg', 'shadow-amber-500/20', 'font-bold');
+            }
             renderAll();
         }
 
@@ -1550,8 +1644,193 @@
             return { custoFBUnit, custosFixosTotais, margemUnitMedia, breakevenAdultos };
         }
 
+        function classificarFaixaEtaria(loteText = '') {
+            const txt = String(loteText).toLowerCase();
+            if (txt.includes('10-17') || txt.includes('10 a 17') || txt.includes('jovem') || txt.includes('jovens')) return 'jovem';
+            if (txt.includes('6-10') || txt.includes('6 a 10')) return 'crianca_6_10';
+            if (txt.includes('3-6') || txt.includes('3 a 6')) return 'crianca_3_6';
+            if (txt.includes('gratuito') || txt.includes('até 3') || txt.includes('ate 3')) return 'isento';
+            return 'adulto';
+        }
+
+        function formatarEtiquetaLoteLimpa(loteText = '') {
+            const raw = String(loteText || 'Adulto').trim();
+            // Evita parênteses duplos transformando "Relâmpago (10-17 anos)" em "Relâmpago • 10-17 anos"
+            return raw.replace(/\s*\(([^)]+)\)/g, ' • $1');
+        }
+
+        function calcularEstatisticasReaisVendas() {
+            let totalArrecadado = 0;
+            let totalPago = 0;
+            let totalPendente = 0;
+            let totalConvites = 0;
+            let totalNFEmitidas = 0;
+            let totalNFPendentes = 0;
+            let totalCheckinsFeitos = 0;
+
+            const faixas = {
+                adulto: 0,
+                jovem: 0,
+                crianca_6_10: 0,
+                crianca_3_6: 0,
+                isento: 0
+            };
+
+            const pgtoTotais = {
+                "Pix": 0,
+                "Cartão de Crédito": 0,
+                "Cartão de Débito": 0,
+                "Dinheiro": 0
+            };
+
+            listaVendas.forEach((v) => {
+                const valorVenda = v.valorTotal || (v.valor * (v.qtd || 1)) || 0;
+                const qtdConvites = v.qtd || 1;
+                const formaPgto = v.formaPgto || "Pix";
+                const statusPgto = v.statusPgto || "Pendente";
+                const statusNF = v.statusNF || "Pendente";
+
+                totalArrecadado += valorVenda;
+                totalConvites += qtdConvites;
+
+                if (statusPgto === 'Pago') totalPago += valorVenda;
+                else totalPendente += valorVenda;
+
+                if (statusNF === 'Emitida') totalNFEmitidas += 1;
+                else totalNFPendentes += 1;
+
+                if (pgtoTotais.hasOwnProperty(formaPgto)) pgtoTotais[formaPgto] += valorVenda;
+                else pgtoTotais["Pix"] += valorVenda;
+
+                // Titular
+                const faixaTitular = classificarFaixaEtaria(v.titularLote || v.loteText || 'Adulto');
+                faixas[faixaTitular] += 1;
+                if (v.titularCheckin) totalCheckinsFeitos += 1;
+
+                // Acompanhantes
+                const acomps = Array.isArray(v.acompanhantes) ? v.acompanhantes : [];
+                acomps.forEach((ac) => {
+                    const faixaAc = classificarFaixaEtaria(ac.loteText || v.titularLote || 'Adulto');
+                    faixas[faixaAc] += 1;
+                    if (ac.checkin) totalCheckinsFeitos += 1;
+                });
+
+                // Caso haja vendas antigas onde qtd > 1 + acomps.length
+                const registrados = 1 + acomps.length;
+                if (qtdConvites > registrados) {
+                    faixas.adulto += (qtdConvites - registrados);
+                }
+            });
+
+            return {
+                totalArrecadado,
+                totalPago,
+                totalPendente,
+                totalConvites,
+                totalTransacoes: listaVendas.length,
+                totalNFEmitidas,
+                totalNFPendentes,
+                totalCheckinsFeitos,
+                faixas,
+                pgtoTotais
+            };
+        }
+
+        function atualizarIndicadoresGlobais() {
+            const { custoFBUnit, custosFixosTotais, breakevenAdultos } = calcularMetricasBreakeven();
+            const stats = calcularEstatisticasReaisVendas();
+
+            // 1. HUD Global no Cabeçalho
+            const hudBox = document.getElementById('header-breakeven-hud');
+            const hudDot = document.getElementById('header-be-dot');
+            const hudTexto = document.getElementById('header-be-texto');
+
+            if (hudBox && hudDot && hudTexto) {
+                if (stats.faixas.adulto >= breakevenAdultos && breakevenAdultos > 0) {
+                    const lucroAdultos = stats.faixas.adulto - breakevenAdultos;
+                    hudBox.className = "cursor-pointer bg-emerald-950/50 border border-emerald-500/45 hover:border-emerald-400 px-3.5 py-2 rounded-xl flex items-center gap-2.5 transition shadow-inner";
+                    hudDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0";
+                    hudTexto.className = "text-xs font-mono-tech font-extrabold text-emerald-300";
+                    hudTexto.innerText = `BE ATINGIDO (${stats.faixas.adulto}/${breakevenAdultos}) • +${lucroAdultos} NO LUCRO`;
+                } else {
+                    const faltam = Math.max(0, breakevenAdultos - stats.faixas.adulto);
+                    hudBox.className = "cursor-pointer bg-[#04070f] border border-amber-500/35 hover:border-amber-400 px-3.5 py-2 rounded-xl flex items-center gap-2.5 transition shadow-inner";
+                    hudDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0";
+                    hudTexto.className = "text-xs font-mono-tech font-extrabold text-amber-300";
+                    hudTexto.innerText = `${stats.faixas.adulto} / ${breakevenAdultos} Adultos • Faltam ${faltam}`;
+                }
+            }
+
+            // 2. Atualiza textos dinâmicos da Aba Guia & Cálculos
+            const elGuiaFixoCard = document.getElementById('guia-fixo-total-card');
+            if (elGuiaFixoCard) elGuiaFixoCard.innerText = `R$ ${custosFixosTotais.toFixed(2)}`;
+            const elGuiaFormula = document.getElementById('guia-formula-rateio-card');
+            if (elGuiaFormula) elGuiaFormula.innerText = `Rateio = R$ ${custosFixosTotais.toFixed(2)} ÷ ${stats.faixas.adulto || 'Adultos'}`;
+            const elGuiaBeTxt = document.getElementById('guia-fixo-breakeven-text');
+            if (elGuiaBeTxt) elGuiaBeTxt.innerText = `R$ ${custosFixosTotais.toFixed(2)}`;
+            const elGuiaBeNum = document.getElementById('guia-breakeven-num');
+            if (elGuiaBeNum) elGuiaBeNum.innerText = `${breakevenAdultos}`;
+            const elGuiaBeAte = document.getElementById('guia-breakeven-ate-num');
+            if (elGuiaBeAte) elGuiaBeAte.innerText = `${breakevenAdultos}º`;
+            const elGuiaLucroNum = document.getElementById('guia-ingresso-lucro-num');
+            if (elGuiaLucroNum) elGuiaLucroNum.innerText = `${breakevenAdultos + 1}º`;
+
+            // 3. Atualiza DRE Real Consolidada (Melhoria A)
+            const deducoesReais = stats.totalArrecadado * 0.0865;
+            const receitaLiquidaReal = stats.totalArrecadado - deducoesReais;
+            // Ponderado pelo perfil etário (Adulto 100%, Jovem 80%, Criança 6-10 60%, Criança 3-6 25%, Isento 0%)
+            const adultosEquivalentesFB =
+                stats.faixas.adulto * 1.0 +
+                stats.faixas.jovem * 0.8 +
+                stats.faixas.crianca_6_10 * 0.6 +
+                stats.faixas.crianca_3_6 * 0.25;
+            const custoFBReal = adultosEquivalentesFB * custoFBUnit;
+            const resultadoLiquidoReal = receitaLiquidaReal - custoFBReal - custosFixosTotais;
+
+            const elDreBruta = document.getElementById('dre-real-bruta');
+            if (elDreBruta) {
+                elDreBruta.innerText = `R$ ${stats.totalArrecadado.toFixed(2)}`;
+                document.getElementById('dre-real-deducoes').innerText = `- R$ ${deducoesReais.toFixed(2)}`;
+                document.getElementById('dre-real-liquida').innerText = `R$ ${receitaLiquidaReal.toFixed(2)}`;
+                document.getElementById('dre-real-fb').innerText = `- R$ ${custoFBReal.toFixed(2)}`;
+                document.getElementById('dre-real-fixos').innerText = `- R$ ${custosFixosTotais.toFixed(2)}`;
+
+                const elLucro = document.getElementById('dre-real-lucro');
+                const elBox = document.getElementById('dre-real-resultado-box');
+                const elBadge = document.getElementById('dre-real-status-badge');
+
+                elLucro.innerText = `R$ ${resultadoLiquidoReal.toFixed(2)}`;
+                if (resultadoLiquidoReal >= 0) {
+                    elLucro.className = "font-mono-tech font-black text-emerald-400 text-base mt-0.5 block";
+                    elBox.className = "bg-emerald-950/30 p-3 rounded-xl border border-emerald-500/45";
+                    elBadge.className = "text-[10px] font-mono-tech font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35";
+                    elBadge.innerText = "Operação no Lucro";
+                } else {
+                    elLucro.className = "font-mono-tech font-black text-rose-400 text-base mt-0.5 block";
+                    elBox.className = "bg-rose-950/25 p-3 rounded-xl border border-rose-500/35";
+                    elBadge.className = "text-[10px] font-mono-tech font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
+                    elBadge.innerText = "Amortizando Custos Fixos";
+                }
+            }
+
+            // 4. Atualiza Painel de Faixas Etárias (Melhoria C)
+            const elTotalFaixas = document.getElementById('faixas-total-badge');
+            if (elTotalFaixas) {
+                elTotalFaixas.innerText = `${stats.totalConvites} ${stats.totalConvites === 1 ? 'Pessoa' : 'Pessoas'}`;
+                document.getElementById('faixa-qtd-adulto').innerText = stats.faixas.adulto;
+                document.getElementById('faixa-qtd-jovem').innerText = stats.faixas.jovem;
+                document.getElementById('faixa-qtd-6-10').innerText = stats.faixas.crianca_6_10;
+                document.getElementById('faixa-qtd-3-6').innerText = stats.faixas.crianca_3_6;
+                document.getElementById('faixa-qtd-isento').innerText = stats.faixas.isento;
+            }
+        }
+
+        // ==========================================
+        // RENDERIZAÇÃO FICHA TÉCNICA F&B
+        // ==========================================
         function renderFB() {
             const tbody = document.getElementById('tabela-fb-body');
+            if (!tbody) return;
             tbody.innerHTML = '';
             let custoTotalPorPessoa = 0;
 
@@ -1562,18 +1841,17 @@
                     <tr class="hover:bg-slate-800/40 transition">
                         <td class="py-2.5 px-3 text-xs font-semibold text-amber-400/90 uppercase">${item.cat}</td>
                         <td class="py-2.5 px-3 font-medium text-white">${item.nome}</td>
-                        <td class="py-2.5 px-3 text-center text-slate-300">${item.qtd}</td>
+                        <td class="py-2.5 px-3 text-center font-mono-tech text-slate-300">${item.qtd}</td>
                         <td class="py-2.5 px-3 text-center text-slate-400">${item.und}</td>
                         <td class="py-2.5 px-3 text-right">
-                            <input type="number" step="0.01" value="${item.preco.toFixed(2)}" onchange="atualizarPrecoFB(${index}, this.value)" class="w-24 bg-[#060911] border border-slate-800 rounded-lg px-2.5 py-1 text-right text-amber-400 font-bold text-sm focus:outline-none focus:border-amber-500">
+                            <input type="number" step="0.01" value="${item.preco.toFixed(2)}" onchange="atualizarPrecoFB(${index}, this.value)" class="w-24 bg-[#060911] border border-slate-800 rounded-lg px-2.5 py-1 text-right font-mono-tech text-amber-400 font-bold text-sm focus:outline-none focus:border-amber-500">
                         </td>
-                        <td class="py-2.5 px-3 text-right font-bold text-emerald-400">R$ ${subtotal.toFixed(2)}</td>
+                        <td class="py-2.5 px-3 text-right font-mono-tech font-bold text-emerald-400">R$ ${subtotal.toFixed(2)}</td>
                     </tr>
                 `;
             });
 
             document.getElementById('total-fb-badge').innerText = `R$ ${custoTotalPorPessoa.toFixed(2)}`;
-            document.getElementById('card-fb-unit-sub').innerText = `R$ ${custoTotalPorPessoa.toFixed(2)} / adulto`;
         }
 
         function atualizarPrecoFB(index, val) {
@@ -1582,6 +1860,9 @@
             renderAll();
         }
 
+        // ==========================================
+        // RENDERIZAÇÃO CUSTOS FIXOS (LIMPA & UNIFORME)
+        // ==========================================
         function toggleFormNovoFixo() {
             document.getElementById('box-novo-fixo').classList.toggle('hidden');
         }
@@ -1603,6 +1884,7 @@
             document.getElementById('nf-preco').value = '';
             document.getElementById('box-novo-fixo').classList.add('hidden');
             renderAll();
+            mostrarToast('Novo custo fixo adicionado!');
         });
 
         function removerItemFixo(index) {
@@ -1613,9 +1895,11 @@
 
         function renderFixos() {
             const tbody = document.getElementById('tabela-fixos-body');
+            if (!tbody) return;
             tbody.innerHTML = '';
             const totalFixos = calcularCustosFixosTotais();
             const { custosFixosTotais, margemUnitMedia, breakevenAdultos } = calcularMetricasBreakeven();
+            const stats = calcularEstatisticasReaisVendas();
 
             let maiorItem = { item: "—", subtotal: 0 };
 
@@ -1625,23 +1909,19 @@
                     maiorItem = { item: item.item, subtotal };
                 }
                 const pctDoFixo = totalFixos > 0 ? (subtotal / totalFixos) * 100 : 0;
-                const isMarketing = item.item.toLowerCase().includes("marketing");
 
                 tbody.innerHTML += `
-                    <tr class="hover:bg-slate-800/40 transition ${isMarketing ? 'bg-amber-500/5' : ''}">
-                        <td class="py-3 px-3 font-bold text-white flex items-center gap-2">
-                            ${item.item}
-                            ${isMarketing ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">Marketing</span>' : ''}
-                        </td>
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="py-3 px-3 font-bold text-white">${item.item}</td>
                         <td class="py-3 px-3 text-slate-400 text-xs">${item.desc}</td>
                         <td class="py-3 px-3 text-center">
-                            <input type="number" value="${item.qtd}" min="0" onchange="atualizarQtdFixo(${index}, this.value)" class="w-16 bg-[#060911] border border-slate-800 rounded-lg px-2 py-1 text-center font-bold text-white focus:outline-none focus:border-amber-500">
+                            <input type="number" value="${item.qtd}" min="0" onchange="atualizarQtdFixo(${index}, this.value)" class="w-16 bg-[#060911] border border-slate-800 rounded-lg px-2 py-1 text-center font-mono-tech font-bold text-white focus:outline-none focus:border-amber-500">
                         </td>
                         <td class="py-3 px-3 text-right">
-                            <input type="number" step="0.01" value="${item.preco.toFixed(2)}" onchange="atualizarPrecoFixo(${index}, this.value)" class="w-28 bg-[#060911] border border-slate-800 rounded-lg px-2.5 py-1 text-right text-amber-400 font-bold text-sm focus:outline-none focus:border-amber-500">
+                            <input type="number" step="0.01" value="${item.preco.toFixed(2)}" onchange="atualizarPrecoFixo(${index}, this.value)" class="w-28 bg-[#060911] border border-slate-800 rounded-lg px-2.5 py-1 text-right font-mono-tech text-amber-400 font-bold text-sm focus:outline-none focus:border-amber-500">
                         </td>
-                        <td class="py-3 px-3 text-right font-bold text-emerald-400">R$ ${subtotal.toFixed(2)}</td>
-                        <td class="py-3 px-3 text-right text-xs font-semibold text-slate-400">${pctDoFixo.toFixed(1)}%</td>
+                        <td class="py-3 px-3 text-right font-mono-tech font-bold text-emerald-400">R$ ${subtotal.toFixed(2)}</td>
+                        <td class="py-3 px-3 text-right font-mono-tech text-xs font-semibold text-slate-400">${pctDoFixo.toFixed(1)}%</td>
                         <td class="py-3 px-2 text-center">
                             ${item.custom ? `<button type="button" onclick="removerItemFixo(${index})" title="Remover item" class="text-rose-400 hover:text-rose-300 text-xs font-bold px-2 py-1 rounded bg-rose-500/10">✕</button>` : ''}
                         </td>
@@ -1657,15 +1937,14 @@
             document.getElementById('fixos-card-breakeven').innerText = `${breakevenAdultos} Adultos`;
             document.getElementById('fixos-card-breakeven-sub').innerText = `Do ${breakevenAdultos + 1}º em diante é lucro (Margem R$ ${margemUnitMedia.toFixed(2)}/un)`;
 
-            let totalAdultosSimulados = 0;
-            dadosLotes.forEach(l => { if (l.categoria === "Adulto") totalAdultosSimulados += l.qtd; });
+            const totalAdultosReais = stats.faixas.adulto;
             const rateioMeta100 = custosFixosTotais / 100;
-            if (totalAdultosSimulados > 0) {
-                const rateioSimulado = custosFixosTotais / totalAdultosSimulados;
-                document.getElementById('fixos-card-rateio').innerText = `R$ ${rateioSimulado.toFixed(2)} / adulto`;
-                document.getElementById('fixos-card-rateio-sub').innerText = `Simulado (${totalAdultosSimulados} ad.) | Meta 100: R$ ${rateioMeta100.toFixed(2)}`;
+            if (totalAdultosReais > 0) {
+                const rateioAtual = custosFixosTotais / totalAdultosReais;
+                document.getElementById('fixos-card-rateio').innerText = `R$ ${rateioAtual.toFixed(2)} / ad.`;
+                document.getElementById('fixos-card-rateio-sub').innerText = `Atual (${totalAdultosReais} ad.) | Meta 100: R$ ${rateioMeta100.toFixed(2)}`;
             } else {
-                document.getElementById('fixos-card-rateio').innerText = `R$ ${rateioMeta100.toFixed(2)} / adulto`;
+                document.getElementById('fixos-card-rateio').innerText = `R$ ${rateioMeta100.toFixed(2)} / ad.`;
                 document.getElementById('fixos-card-rateio-sub').innerText = `Projeção base 100 adultos (Meta ideal)`;
             }
 
@@ -1686,139 +1965,6 @@
             dadosFixos[index].qtd = parseInt(val) || 0;
             salvarDados();
             renderAll();
-        }
-
-        function renderSimulador() {
-            const tbody = document.getElementById('tabela-lotes-body');
-            tbody.innerHTML = '';
-            let recBrutaTotal = 0;
-            let totalAdultos = 0;
-            let totalIngressosGeral = 0;
-
-            dadosLotes.forEach((item, index) => {
-                let subBruta = item.preco * item.qtd;
-                recBrutaTotal += subBruta;
-                totalIngressosGeral += item.qtd;
-                if (item.categoria === "Adulto") totalAdultos += item.qtd;
-
-                let impostoItem = subBruta * 0.0865;
-                let subLiq = subBruta - impostoItem;
-
-                tbody.innerHTML += `
-                    <tr class="hover:bg-slate-800/40 transition">
-                        <td class="py-3">
-                            <span class="font-bold text-white block">${item.lote}</span>
-                            <span class="text-xs text-slate-400">${item.categoria}</span>
-                        </td>
-                        <td class="py-3 text-center font-bold text-amber-400">R$ ${item.preco.toFixed(2)}</td>
-                        <td class="py-3 text-center">
-                            <input type="number" value="${item.qtd}" min="0" onchange="atualizarQtdLote(${index}, this.value)" class="w-16 bg-[#060911] border border-slate-800 rounded-lg px-2 py-1 text-center font-bold text-white focus:outline-none focus:border-amber-500">
-                        </td>
-                        <td class="py-3 text-right font-semibold text-slate-300">R$ ${subBruta.toFixed(2)}</td>
-                        <td class="py-3 text-right font-bold text-emerald-400">R$ ${subLiq.toFixed(2)}</td>
-                    </tr>
-                `;
-            });
-
-            const { custoFBUnit, custosFixosTotais, breakevenAdultos } = calcularMetricasBreakeven();
-            let deducoes = recBrutaTotal * 0.0865;
-            let recLiq = recBrutaTotal - deducoes;
-            let custoFBTotal = totalAdultos * custoFBUnit;
-            let margemContrib = recLiq - custoFBTotal;
-            let lucroLiquidoFinal = margemContrib - custosFixosTotais;
-
-            document.getElementById('card-faturamento').innerText = `R$ ${recBrutaTotal.toFixed(2)}`;
-            document.getElementById('card-impostos').innerText = `R$ ${deducoes.toFixed(2)}`;
-            document.getElementById('card-custo-fb').innerText = `R$ ${custoFBTotal.toFixed(2)}`;
-            
-            const cardLucro = document.getElementById('card-lucro');
-            cardLucro.innerText = `R$ ${lucroLiquidoFinal.toFixed(2)}`;
-            cardLucro.className = `text-2xl font-black mt-1 ${lucroLiquidoFinal >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-            
-            let margemPct = recBrutaTotal > 0 ? (lucroLiquidoFinal / recBrutaTotal) * 100 : 0;
-            document.getElementById('card-margem-pct').innerText = `Margem Líquida: ${margemPct.toFixed(1)}%`;
-
-            document.getElementById('total-ingressos-badge').innerText = `${totalIngressosGeral} Ingressos Total (${totalAdultos} Adultos)`;
-            document.getElementById('dre-rec-bruta').innerText = `R$ ${recBrutaTotal.toFixed(2)}`;
-            document.getElementById('dre-impostos').innerText = `R$ ${deducoes.toFixed(2)}`;
-            document.getElementById('dre-rec-liq').innerText = `R$ ${recLiq.toFixed(2)}`;
-            document.getElementById('dre-custo-fb').innerText = `R$ ${custoFBTotal.toFixed(2)}`;
-            document.getElementById('dre-margem-contrib').innerText = `R$ ${margemContrib.toFixed(2)}`;
-            document.getElementById('dre-custos-fixos').innerText = `R$ ${custosFixosTotais.toFixed(2)}`;
-            
-            const dreLucro = document.getElementById('dre-lucro-final');
-            dreLucro.innerText = `R$ ${lucroLiquidoFinal.toFixed(2)}`;
-            dreLucro.className = `text-xl font-extrabold ${lucroLiquidoFinal >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-            
-            document.getElementById('dre-breakeven').innerText = `${breakevenAdultos} adultos pagantes`;
-
-            let rateioFixoPorAdulto = totalAdultos > 0 ? (custosFixosTotais / totalAdultos) : 0;
-            document.getElementById('guia-fixo-total-card').innerText = `R$ ${custosFixosTotais.toFixed(2)}`;
-            document.getElementById('guia-formula-rateio-card').innerText = `Rateio = R$ ${custosFixosTotais.toFixed(2)} ÷ ${totalAdultos || 'Total'} Adultos`;
-            document.getElementById('guia-fixo-breakeven-text').innerText = `R$ ${custosFixosTotais.toFixed(2)}`;
-            document.getElementById('guia-breakeven-num').innerText = `${breakevenAdultos}`;
-            document.getElementById('guia-breakeven-ate-num').innerText = `${breakevenAdultos}º`;
-            document.getElementById('guia-ingresso-lucro-num').innerText = `${breakevenAdultos + 1}º`;
-            document.getElementById('vendas-meta-be-num').innerText = `${breakevenAdultos}`;
-
-            renderVisualizacaoNativa(recBrutaTotal, custoFBTotal, custosFixosTotais, lucroLiquidoFinal, custoFBUnit, rateioFixoPorAdulto);
-        }
-
-        function atualizarQtdLote(index, val) {
-            dadosLotes[index].qtd = parseInt(val) || 0;
-            salvarDados();
-            renderAll();
-        }
-
-        function renderVisualizacaoNativa(recBruta, custoFB, custosFixos, lucro, custoFBUnit, rateioFixoUnit) {
-            let total = recBruta > 0 ? recBruta : 1;
-            let pctFB = (custoFB / total) * 100;
-            let pctFixo = (custosFixos / total) * 100;
-            let pctLucro = lucro > 0 ? (lucro / total) * 100 : 0;
-
-            document.getElementById('bar-pct-fb').style.width = `${Math.min(100, Math.max(0, pctFB))}%`;
-            document.getElementById('bar-pct-fixo').style.width = `${Math.min(100, Math.max(0, pctFixo))}%`;
-            document.getElementById('bar-pct-lucro').style.width = `${Math.min(100, Math.max(0, pctLucro))}%`;
-
-            document.getElementById('val-bar-fb').innerText = `R$ ${custoFB.toFixed(2)}`;
-            document.getElementById('pct-bar-fb').innerText = `${pctFB.toFixed(1)}% do faturamento`;
-
-            document.getElementById('val-bar-fixo').innerText = `R$ ${custosFixos.toFixed(2)}`;
-            document.getElementById('pct-bar-fixo').innerText = `${pctFixo.toFixed(1)}% do faturamento`;
-
-            document.getElementById('val-bar-lucro').innerText = `R$ ${lucro.toFixed(2)}`;
-            document.getElementById('pct-bar-lucro').innerText = recBruta > 0 ? `${pctLucro.toFixed(1)}% margem líquida` : '0.0% margem líquida';
-
-            const lotesContainer = document.getElementById('barras-lotes-container');
-            lotesContainer.innerHTML = '';
-
-            let lotesAdultos = dadosLotes.filter(l => l.categoria === "Adulto");
-            let maxLucroUnit = 0;
-            let lucros = lotesAdultos.map(l => {
-                let recLiqUnit = l.preco * (1 - 0.0865);
-                let sobra = recLiqUnit - custoFBUnit - rateioFixoUnit;
-                if (sobra > maxLucroUnit) maxLucroUnit = sobra;
-                return { lote: l.lote, preco: l.preco, sobra: sobra };
-            });
-
-            if (maxLucroUnit <= 0) maxLucroUnit = 1;
-
-            lucros.forEach(item => {
-                let pctBarra = Math.min(100, Math.max(10, (item.sobra / maxLucroUnit) * 100));
-                let corBarra = item.sobra >= 0 ? 'bg-emerald-500' : 'bg-rose-500';
-
-                lotesContainer.innerHTML += `
-                    <div class="space-y-1">
-                        <div class="flex justify-between items-center text-xs">
-                            <span class="font-bold text-white">${item.lote} <span class="text-slate-400 font-normal">(R$ ${item.preco.toFixed(2)})</span></span>
-                            <span class="font-bold ${item.sobra >= 0 ? 'text-emerald-400' : 'text-rose-400'}">Sobra: R$ ${item.sobra.toFixed(2)}/un</span>
-                        </div>
-                        <div class="h-3 w-full bg-[#04070f] rounded-full overflow-hidden border border-slate-800">
-                            <div class="h-full ${corBarra} rounded-full transition-all duration-500" style="width: ${pctBarra}%"></div>
-                        </div>
-                    </div>
-                `;
-            });
         }
 
         // ==========================================
@@ -1892,7 +2038,7 @@
                             </div>
                             <div class="sm:col-span-3">
                                 <label class="block text-[11px] font-semibold text-slate-400 mb-1">CPF / Documento ${i} *</label>
-                                <input type="text" value="${docVal}" oninput="mascaraCPF(this)" class="v-acomp-doc w-full bg-[#04070f] border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" required placeholder="000.000.000-00">
+                                <input type="text" value="${docVal}" oninput="mascaraCPF(this)" class="v-acomp-doc w-full bg-[#04070f] border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono-tech text-white focus:outline-none focus:border-purple-500" required placeholder="000.000.000-00">
                             </div>
                             <div class="sm:col-span-5">
                                 <label class="block text-[11px] font-semibold text-purple-300 mb-1">Classificação / Lote do Convidado ${i} *</label>
@@ -1941,11 +2087,14 @@
             }
 
             document.getElementById('v-valor-total-preview').innerHTML = `
-                <span class="text-lg font-black text-emerald-400">R$ ${valorFinal.toFixed(2)}</span>
+                <span class="text-lg font-mono-tech font-black text-emerald-400">R$ ${valorFinal.toFixed(2)}</span>
                 <span class="text-[11px] text-amber-300 font-semibold">${detalheTexto}</span>
             `;
         }
 
+        // ==========================================
+        // MAPA INTERATIVO DE MESAS (PDF)
+        // ==========================================
         let modoMapaAtual = 'cadastro';
         let vendaIdParaVincularMesa = null;
         let andarMapaAtual = 'pub';
@@ -2072,7 +2221,7 @@
                 const isOcupada = Boolean(ocupacao) && m.num !== selecionadaNum;
                 const isSelecionada = m.num === selecionadaNum;
 
-                let classes = "mesa-pin w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 flex items-center justify-center text-[10px] sm:text-[11px] font-black shadow-md ";
+                let classes = "mesa-pin w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 flex items-center justify-center font-mono-tech text-[10px] sm:text-[11px] font-black shadow-md ";
                 let titleAttr = `Mesa ${m.num} (${nomeSetor}) • ${m.lug} lugares`;
 
                 if (isSelecionada) {
@@ -2207,6 +2356,7 @@
         function selecionarMesaMapa(mesaTexto) {
             if (modoMapaAtual === 'cadastro') {
                 document.getElementById('v-mesa').value = mesaTexto;
+                toggleFormNovaVenda(true);
             } else if (modoMapaAtual === 'edicao') {
                 document.getElementById('edit-mesa').value = mesaTexto;
             } else if (modoMapaAtual === 'direto' && vendaIdParaVincularMesa) {
@@ -2214,18 +2364,107 @@
                 if (v) {
                     v.mesa = mesaTexto || "A definir";
                     salvarDados(v);
-                    renderVendas();
+                    renderAll();
+                    mostrarToast(`Mesa atualizada para ${v.nome}!`);
                 }
             }
             fecharMapaMesas();
         }
 
         // ==========================================
-        // FILTROS E RENDERIZAÇÃO MODERNA DA LISTAGEM
+        // CHECK-IN PORTARIA & EXPORTAÇÃO CSV (D)
+        // ==========================================
+        function alternarCheckinTitular(vendaId) {
+            const v = listaVendas.find(item => item.id === vendaId);
+            if (!v) return;
+            v.titularCheckin = !Boolean(v.titularCheckin);
+            salvarDados(v);
+            renderAll();
+        }
+
+        function alternarCheckinAcompanhante(vendaId, acompIndex) {
+            const v = listaVendas.find(item => item.id === vendaId);
+            if (!v || !Array.isArray(v.acompanhantes) || !v.acompanhantes[acompIndex]) return;
+            v.acompanhantes[acompIndex].checkin = !Boolean(v.acompanhantes[acompIndex].checkin);
+            salvarDados(v);
+            renderAll();
+        }
+
+        function exportarPortariaCSV() {
+            if (listaVendas.length === 0) {
+                mostrarToast('Não há vendas cadastradas para exportar.');
+                return;
+            }
+
+            const linhas = [
+                ['Titular da Compra', 'Mesa / Setor', 'Convidado', 'Tipo', 'CPF / Documento', 'Faixa / Lote', 'Pagamento', 'Forma Pgto', 'Nota Fiscal', 'Check-in Portaria', 'Telefone Titular']
+            ];
+
+            const vendasOrdenadas = [...listaVendas].sort((a, b) => (a.nome || '').localeCompare(b.nome || 'pt-BR'));
+
+            vendasOrdenadas.forEach(v => {
+                const mesa = (v.mesa && v.mesa !== 'A definir') ? v.mesa : 'A definir';
+                const statusPgto = v.statusPgto || 'Pendente';
+                const formaPgto = v.formaPgto || 'Pix';
+                const statusNF = v.statusNF || 'Pendente';
+                const tel = v.tel || '';
+
+                linhas.push([
+                    v.nome || '',
+                    mesa,
+                    v.nome || '',
+                    'Titular',
+                    v.cpf || '',
+                    formatarEtiquetaLoteLimpa(v.titularLote || 'Adulto'),
+                    statusPgto,
+                    formaPgto,
+                    statusNF,
+                    v.titularCheckin ? 'Presente' : 'Aguardando',
+                    tel
+                ]);
+
+                if (Array.isArray(v.acompanhantes)) {
+                    v.acompanhantes.forEach(ac => {
+                        linhas.push([
+                            v.nome || '',
+                            mesa,
+                            ac.nome || '',
+                            'Acompanhante',
+                            ac.doc || '',
+                            formatarEtiquetaLoteLimpa(ac.loteText || 'Adulto'),
+                            statusPgto,
+                            formaPgto,
+                            statusNF,
+                            ac.checkin ? 'Presente' : 'Aguardando',
+                            tel
+                        ]);
+                    });
+                }
+            });
+
+            const csvConteudo = '\uFEFF' + linhas.map(row =>
+                row.map(cel => `"${String(cel).replace(/"/g, '""')}"`).join(';')
+            ).join('\r\n');
+
+            const blob = new Blob([csvConteudo], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `Portaria_Reveillon_CasaMirante_${new Date().toISOString().slice(0, 10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            mostrarToast('Planilha da Portaria (CSV) exportada!');
+        }
+
+        // ==========================================
+        // FILTROS E RENDERIZAÇÃO SIMÉTRICA DA LISTAGEM
         // ==========================================
         function setFiltroStatusVendas(status) {
             filtroStatusVendas = status;
-            ['todos', 'pago', 'pendente'].forEach(st => {
+            ['todos', 'pago', 'pendente', 'nf_pendente', 'nf_emitida'].forEach(st => {
                 const btn = document.getElementById(`filtro-btn-${st}`);
                 if (!btn) return;
                 if (st === status) {
@@ -2249,37 +2488,34 @@
             const container = document.getElementById('lista-vendas-cards');
             if (!container) return;
 
-            let totalArrecadado = 0;
-            let totalPago = 0;
-            let totalPendente = 0;
-            let totalConvites = 0;
-            let totalTransacoes = listaVendas.length;
+            const { breakevenAdultos } = calcularMetricasBreakeven();
+            const stats = calcularEstatisticasReaisVendas();
 
-            let pgtoTotais = { "Pix": 0, "Cartão de Crédito": 0, "Cartão de Débito": 0, "Dinheiro": 0 };
+            // Resumo de ocupação do mapa de mesas (Melhoria J)
+            const totalMesasMapeadas = (coordenadasMesas.pub?.length || 0) + (coordenadasMesas.restaurante?.length || 0);
+            const mesasOcupadasCount = Object.keys(getMapaMesasOcupadas()).length;
+            const mesasLivresCount = Math.max(0, totalMesasMapeadas - mesasOcupadasCount);
+            const elResumoMapa = document.getElementById('resumo-mapa-badge');
+            if (elResumoMapa) {
+                elResumoMapa.innerText = `${mesasOcupadasCount} Ocupadas • ${mesasLivresCount} Livres`;
+            }
 
-            // Calcula totais globais
-            listaVendas.forEach((v) => {
-                let valorVenda = v.valorTotal || (v.valor * (v.qtd || 1)) || 0;
-                let qtdConvites = v.qtd || 1;
-                let formaPgto = v.formaPgto || "Pix";
-                let statusPgto = v.statusPgto || "Pendente";
+            // Contador Check-in Portaria
+            const elCheckinBadge = document.getElementById('checkin-contador-badge');
+            if (elCheckinBadge) {
+                elCheckinBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400"></span><span>Portaria Check-in: <strong class="text-white">${stats.totalCheckinsFeitos} / ${stats.totalConvites}</strong></span>`;
+            }
 
-                totalArrecadado += valorVenda;
-                totalConvites += qtdConvites;
-
-                if (statusPgto === 'Pago') totalPago += valorVenda;
-                else totalPendente += valorVenda;
-
-                if (pgtoTotais.hasOwnProperty(formaPgto)) pgtoTotais[formaPgto] += valorVenda;
-                else pgtoTotais["Pix"] += valorVenda;
-            });
-
-            // Aplica busca e filtro de status na exibição
+            // Aplica busca e filtros combinados (Pagamento + NF)
             const termoBusca = (document.getElementById('filtro-vendas-busca')?.value || '').trim().toLowerCase();
             const vendasFiltradas = listaVendas.filter((v) => {
                 const statusPgto = (v.statusPgto || 'Pendente').toLowerCase();
+                const statusNF = (v.statusNF || 'Pendente').toLowerCase();
+
                 if (filtroStatusVendas === 'pago' && statusPgto !== 'pago') return false;
                 if (filtroStatusVendas === 'pendente' && statusPgto !== 'pendente') return false;
+                if (filtroStatusVendas === 'nf_pendente' && statusNF !== 'pendente') return false;
+                if (filtroStatusVendas === 'nf_emitida' && statusNF !== 'emitida') return false;
 
                 if (termoBusca) {
                     const nomesAcomp = (v.acompanhantes || []).map(a => `${a.nome} ${a.doc}`).join(' ');
@@ -2291,12 +2527,12 @@
 
             if (vendasFiltradas.length === 0) {
                 container.innerHTML = `
-                    <div class="py-12 px-4 text-center rounded-2xl bg-[#050811]/70 border border-dashed border-slate-800 space-y-1.5">
+                    <div class="py-12 px-4 text-center rounded-2xl bg-[#04070f]/80 border border-dashed border-slate-800 space-y-1.5">
                         <p class="text-sm font-bold text-slate-300">
                             ${listaVendas.length === 0 ? 'Nenhuma venda registrada até o momento' : 'Nenhuma reserva encontrada com este filtro'}
                         </p>
                         <p class="text-xs text-slate-500">
-                            ${listaVendas.length === 0 ? 'Cadastre as compras no formulário acima para começar.' : 'Tente limpar a busca ou selecionar "Todos".'}
+                            ${listaVendas.length === 0 ? 'Clique em "+ Nova Venda" acima para registrar a primeira compra.' : 'Tente limpar a busca ou selecionar "Todos".'}
                         </p>
                     </div>
                 `;
@@ -2310,40 +2546,65 @@
                     const formaPgto = v.formaPgto || "Pix";
                     const statusNF = v.statusNF || "Pendente";
                     const statusPgto = v.statusPgto || "Pendente";
-                    const mesaExibicao = (v.mesa && v.mesa.trim() !== '' && v.mesa !== 'A definir') ? v.mesa : 'Definir Mesa';
-                    const isMesaDefinida = mesaExibicao !== 'Definir Mesa';
+                    const mesaRaw = (v.mesa && v.mesa.trim() !== '' && v.mesa !== 'A definir') ? v.mesa.trim() : 'Definir Mesa';
+                    const isMesaDefinida = mesaRaw !== 'Definir Mesa';
+                    const isRestaurante = mesaRaw.toLowerCase().includes('restaurante');
                     const iniciais = obterIniciais(v.nome);
 
-                    // Estilos do Status de Pagamento
+                    // Estilos Simétricos de Status Pagamento (Largura fixa e sem quebra)
                     const isPago = statusPgto === 'Pago';
                     const badgePgtoClass = isPago
-                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25 shadow-sm shadow-emerald-500/10'
-                        : 'bg-amber-500/12 text-amber-300 border-amber-500/40 hover:bg-amber-500/20';
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/45 hover:bg-emerald-500/25 shadow-sm shadow-emerald-500/10'
+                        : 'bg-amber-500/15 text-amber-300 border-amber-500/45 hover:bg-amber-500/25';
                     const dotPgtoClass = isPago ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse';
 
-                    // Estilos do Status NF
+                    // Estilos Simétricos de Status NF (Largura fixa e sem quebra)
                     const isNFEmitida = statusNF === 'Emitida';
                     const badgeNFClass = isNFEmitida
-                        ? 'bg-sky-500/15 text-sky-300 border-sky-500/40 hover:bg-sky-500/25'
-                        : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:border-slate-500';
+                        ? 'bg-sky-500/15 text-sky-300 border-sky-500/45 hover:bg-sky-500/25'
+                        : 'bg-slate-800/90 text-slate-300 border-slate-700 hover:border-slate-500';
                     const dotNFClass = isNFEmitida ? 'bg-sky-400' : 'bg-slate-500';
 
-                    const titularCategoria = v.titularLote || v.loteText || 'Adulto';
+                    // Estilo Setor da Mesa (Pub = Âmbar | Restaurante = Ciano)
+                    let mesaBtnClass = 'bg-slate-800/80 text-slate-400 border-slate-700 hover:border-amber-500/45 hover:text-amber-300';
+                    if (isMesaDefinida) {
+                        mesaBtnClass = isRestaurante
+                            ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/45 hover:bg-cyan-500/25'
+                            : 'bg-amber-500/15 text-amber-300 border-amber-500/45 hover:bg-amber-500/25';
+                    }
+
+                    // Convidados organizados em linhas limpas e simétricas + Check-in individual
+                    const titularCategoria = formatarEtiquetaLoteLimpa(v.titularLote || v.loteText || 'Adulto');
+                    const titularChecked = Boolean(v.titularCheckin);
                     let convidadosHTML = `
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-white font-semibold">
-                                <span class="text-amber-400 font-black">1.</span> ${v.nome}
-                                <span class="text-[10px] text-amber-300/90 font-medium">(${titularCategoria})</span>
-                            </span>
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px]">
+                                <div class="min-w-0 flex items-center gap-1.5">
+                                    <span class="font-mono-tech text-amber-400 font-black shrink-0">01</span>
+                                    <span class="text-white font-semibold truncate">${v.nome}</span>
+                                    <span class="text-[10px] text-amber-300/90 shrink-0 hidden sm:inline">• ${titularCategoria}</span>
+                                </div>
+                                <button type="button" onclick="alternarCheckinTitular(${v.id})" title="Marcar/Desmarcar Check-in na Portaria" class="shrink-0 px-2 py-0.5 rounded font-mono-tech text-[9px] font-extrabold uppercase border transition ${titularChecked ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/50' : 'bg-slate-900/90 text-slate-400 border-slate-700 hover:text-white'}">
+                                    ${titularChecked ? '✓ Presente' : 'Check-in'}
+                                </button>
+                            </div>
                     `;
                     if (v.acompanhantes && v.acompanhantes.length > 0) {
                         v.acompanhantes.forEach((ac, i) => {
-                            const catAcomp = ac.loteText || titularCategoria;
+                            const catAcomp = formatarEtiquetaLoteLimpa(ac.loteText || titularCategoria);
+                            const numIdx = String(i + 2).padStart(2, '0');
+                            const acChecked = Boolean(ac.checkin);
                             convidadosHTML += `
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/25 text-[11px] text-purple-100 font-medium" title="Doc: ${ac.doc}">
-                                    <span class="text-purple-400 font-bold">${i + 2}.</span> ${ac.nome}
-                                    <span class="text-[10px] text-purple-300/90">(${catAcomp})</span>
-                                </span>
+                                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-purple-500/10 border border-purple-500/25 text-[11px]" title="Doc: ${ac.doc} • ${catAcomp}">
+                                    <div class="min-w-0 flex items-center gap-1.5">
+                                        <span class="font-mono-tech text-purple-400 font-bold shrink-0">${numIdx}</span>
+                                        <span class="text-purple-100 font-medium truncate">${ac.nome}</span>
+                                        <span class="text-[10px] text-purple-300/85 shrink-0 hidden sm:inline">• ${catAcomp}</span>
+                                    </div>
+                                    <button type="button" onclick="alternarCheckinAcompanhante(${v.id}, ${i})" title="Marcar/Desmarcar Check-in na Portaria" class="shrink-0 px-2 py-0.5 rounded font-mono-tech text-[9px] font-extrabold uppercase border transition ${acChecked ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/50' : 'bg-slate-900/90 text-slate-400 border-slate-700 hover:text-white'}">
+                                        ${acChecked ? '✓ Presente' : 'Check-in'}
+                                    </button>
+                                </div>
                             `;
                         });
                     }
@@ -2353,80 +2614,80 @@
                     if (formaPgto === 'Cartão de Crédito') {
                         const parc = v.parcelas || 1;
                         const valParc = valorVenda / parc;
-                        parcelaDetalhe = `<span class="text-[10px] text-amber-400 font-bold block">${parc}x R$ ${valParc.toFixed(2)} (+10%)</span>`;
+                        parcelaDetalhe = `<span class="font-mono-tech text-[10px] text-amber-400 font-bold block">${parc}x R$ ${valParc.toFixed(2)}</span>`;
                     }
 
                     return `
-                        <div class="group relative bg-[#070b15]/90 hover:bg-[#0b1222] border border-slate-800/85 hover:border-amber-500/35 rounded-2xl p-4 sm:p-5 transition-all duration-200 shadow-md">
+                        <div class="hud-card group relative bg-[#060a14]/95 hover:bg-[#0a1020] border border-slate-800/90 hover:border-amber-500/40 rounded-2xl p-4 sm:p-5 transition-all duration-200 shadow-lg">
                             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
                                 
-                                <!-- Coluna 1-3: Titular, CPF, WhatsApp e Endereço -->
+                                <!-- Colunas 1-3: Titular, CPF, WhatsApp e Endereço -->
                                 <div class="lg:col-span-3 flex items-start gap-3 min-w-0">
-                                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-amber-600/10 border border-amber-500/35 text-amber-300 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-amber-600/10 border border-amber-500/40 text-amber-300 font-mono-tech font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
                                         ${iniciais}
                                     </div>
                                     <div class="min-w-0 flex-1 space-y-1">
                                         <h4 class="font-bold text-white text-sm truncate" title="${v.nome}">${v.nome}</h4>
-                                        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 font-mono">
+                                        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 font-mono-tech">
                                             <span>${cpfFormatado}</span>
-                                            ${telFormatado ? `<span class="text-slate-600">•</span><span class="text-emerald-400/90 font-sans font-medium">${telFormatado}</span>` : ''}
+                                            ${telFormatado ? `<span class="text-slate-600">•</span><span class="text-emerald-400/90 font-medium">${telFormatado}</span>` : ''}
                                         </div>
                                         <p class="text-[11px] text-slate-500 truncate" title="${enderecoFormatado}">
-                                            📍 ${enderecoFormatado}
+                                            ${enderecoFormatado}
                                         </p>
                                     </div>
                                 </div>
 
-                                <!-- Coluna 4-6: Lista de Convidados -->
-                                <div class="lg:col-span-3">
-                                    <span class="lg:hidden text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Convidados</span>
+                                <!-- Colunas 4-7: Lista Simétrica de Convidados & Check-in -->
+                                <div class="lg:col-span-4">
+                                    <span class="lg:hidden text-[10px] font-mono-tech font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Convidados & Portaria</span>
                                     ${convidadosHTML}
                                 </div>
 
-                                <!-- Coluna 7-8: Mesa e Quantidade de Convites -->
+                                <!-- Colunas 8-9: Setor / Mesa & Convites -->
                                 <div class="lg:col-span-2 flex lg:flex-col items-center justify-between lg:justify-center gap-2 border-t lg:border-t-0 border-slate-800/70 pt-3 lg:pt-0">
-                                    <button type="button" onclick="abrirMapaMesas('direto', ${v.id})" title="Clique para vincular ou trocar mesa no mapa" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${isMesaDefinida ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25' : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:border-amber-500/40 hover:text-amber-300'}">
-                                        <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                        <span>${mesaExibicao}</span>
+                                    <button type="button" onclick="abrirMapaMesas('direto', ${v.id})" title="Clique para vincular ou trocar mesa no mapa" class="w-auto lg:w-full max-w-[165px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border whitespace-nowrap transition ${mesaBtnClass}">
+                                        <svg class="w-3.5 h-3.5 opacity-80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                        <span class="truncate">${mesaRaw}</span>
                                     </button>
-                                    <span class="px-2.5 py-0.5 bg-purple-500/10 text-purple-300 rounded-full font-bold text-[11px] border border-purple-500/20">
+                                    <span class="px-2.5 py-0.5 bg-purple-500/10 text-purple-300 rounded-full font-mono-tech font-bold text-[10px] border border-purple-500/25 whitespace-nowrap">
                                         ${qtdConvites} ${qtdConvites === 1 ? 'convite' : 'convites'}
                                     </span>
                                 </div>
 
-                                <!-- Coluna 9-10: Forma de Pagamento e Total -->
-                                <div class="lg:col-span-2 flex lg:flex-col items-center lg:items-end justify-between lg:justify-center border-t lg:border-t-0 border-slate-800/70 pt-3 lg:pt-0">
+                                <!-- Coluna 10: Forma de Pagamento e Valor Tabular -->
+                                <div class="lg:col-span-1 flex lg:flex-col items-center lg:items-end justify-between lg:justify-center border-t lg:border-t-0 border-slate-800/70 pt-3 lg:pt-0">
                                     <div class="lg:text-right">
-                                        <span class="text-xs font-semibold text-slate-300 block">${formaPgto}</span>
+                                        <span class="text-[11px] font-semibold text-slate-300 block whitespace-nowrap">${formaPgto}</span>
                                         ${parcelaDetalhe}
                                     </div>
-                                    <div class="text-base sm:text-lg font-black text-emerald-400 tracking-tight lg:mt-0.5">
+                                    <div class="text-sm sm:text-base font-mono-tech font-black text-emerald-400 tracking-tight whitespace-nowrap lg:mt-0.5">
                                         R$ ${valorVenda.toFixed(2)}
                                     </div>
                                 </div>
 
-                                <!-- Coluna 11-12: Toggles de Pagamento + NF + Ações -->
+                                <!-- Colunas 11-12: Governança Simétrica (Selos Largura Fixa) & Ações -->
                                 <div class="lg:col-span-2 flex flex-wrap lg:flex-col items-center lg:items-end justify-between lg:justify-center gap-2 border-t lg:border-t-0 border-slate-800/70 pt-3 lg:pt-0">
-                                    <div class="flex items-center gap-1.5">
+                                    <div class="flex flex-col gap-1.5 w-auto sm:w-[138px]">
                                         <!-- Toggle Pagamento (Pago / Pendente) -->
-                                        <button type="button" onclick="alternarStatusPgto(${v.id})" title="Clique para alternar entre Pago e Pendente" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase border transition ${badgePgtoClass}">
-                                            <span class="w-1.5 h-1.5 rounded-full ${dotPgtoClass}"></span>
+                                        <button type="button" onclick="alternarStatusPgto(${v.id})" title="Alternar status de pagamento" class="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg font-mono-tech text-[10px] font-extrabold uppercase border whitespace-nowrap transition ${badgePgtoClass}">
+                                            <span class="w-1.5 h-1.5 rounded-full shrink-0 ${dotPgtoClass}"></span>
                                             <span>${statusPgto}</span>
                                         </button>
 
                                         <!-- Toggle Nota Fiscal (Emitida / Pendente) -->
-                                        <button type="button" onclick="alternarStatusNF(${v.id})" title="Clique para alternar status da Nota Fiscal" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase border transition ${badgeNFClass}">
-                                            <span class="w-1.5 h-1.5 rounded-full ${dotNFClass}"></span>
+                                        <button type="button" onclick="alternarStatusNF(${v.id})" title="Alternar status da Nota Fiscal" class="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg font-mono-tech text-[10px] font-extrabold uppercase border whitespace-nowrap transition ${badgeNFClass}">
+                                            <span class="w-1.5 h-1.5 rounded-full shrink-0 ${dotNFClass}"></span>
                                             <span>NF: ${statusNF}</span>
                                         </button>
                                     </div>
 
-                                    <div class="flex items-center gap-1.5">
-                                        <button type="button" onclick="abrirModalEditar(${v.id})" class="inline-flex items-center gap-1 text-slate-300 hover:text-amber-300 text-xs font-semibold px-2.5 py-1 bg-slate-800/70 hover:bg-amber-500/15 border border-slate-700 hover:border-amber-500/40 rounded-lg transition">
+                                    <div class="flex items-center gap-1.5 w-auto sm:w-[138px] justify-end">
+                                        <button type="button" onclick="abrirModalEditar(${v.id})" class="flex-1 inline-flex items-center justify-center gap-1 text-slate-300 hover:text-amber-300 text-[11px] font-semibold px-2.5 py-1 bg-slate-800/75 hover:bg-amber-500/15 border border-slate-700 hover:border-amber-500/40 rounded-lg transition">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                             <span>Editar</span>
                                         </button>
-                                        <button type="button" onclick="removerVenda(${v.id})" title="Excluir reserva" class="inline-flex items-center justify-center text-slate-400 hover:text-rose-400 p-1.5 bg-slate-800/70 hover:bg-rose-500/15 border border-slate-700 hover:border-rose-500/40 rounded-lg transition">
+                                        <button type="button" onclick="removerVenda(${v.id})" title="Excluir reserva" class="inline-flex items-center justify-center text-slate-400 hover:text-rose-400 p-1.5 bg-slate-800/75 hover:bg-rose-500/15 border border-slate-700 hover:border-rose-500/40 rounded-lg transition">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                         </button>
                                     </div>
@@ -2439,36 +2700,64 @@
             }
 
             // Atualiza Cards Superiores e Badges da Listagem
-            document.getElementById('vendas-card-total').innerText = `R$ ${totalArrecadado.toFixed(2)}`;
-            document.getElementById('vendas-card-pago-sub').innerText = `Confirmado (Pago): R$ ${totalPago.toFixed(2)}`;
-            document.getElementById('vendas-card-convites').innerText = `${totalConvites} Ingressos`;
-            document.getElementById('vendas-card-transacoes').innerText = `${totalTransacoes} Titulares`;
+            document.getElementById('vendas-card-total').innerText = `R$ ${stats.totalArrecadado.toFixed(2)}`;
+            document.getElementById('vendas-card-pago-sub').innerText = `Confirmado: R$ ${stats.totalPago.toFixed(2)}`;
+            document.getElementById('vendas-card-convites').innerText = `${stats.totalConvites} Convites`;
+            document.getElementById('vendas-card-adultos-sub').innerText = `${stats.faixas.adulto} Adultos (Meta BE: ${breakevenAdultos})`;
+            document.getElementById('vendas-card-transacoes').innerText = `${stats.totalTransacoes} Titulares`;
+            document.getElementById('vendas-card-nf-sub').innerText = `${stats.totalNFEmitidas} NFs Emitidas • ${stats.totalNFPendentes} Pendentes`;
 
-            let ticketMedio = totalTransacoes > 0 ? (totalArrecadado / totalTransacoes) : 0;
-            document.getElementById('vendas-card-ticket').innerText = `R$ ${ticketMedio.toFixed(2)}`;
+            const ticketMedioCompra = stats.totalTransacoes > 0 ? (stats.totalArrecadado / stats.totalTransacoes) : 0;
+            const ticketMedioConvite = stats.totalConvites > 0 ? (stats.totalArrecadado / stats.totalConvites) : 0;
+            document.getElementById('vendas-card-ticket').innerText = `R$ ${ticketMedioCompra.toFixed(2)}`;
+            document.getElementById('vendas-card-ticket-convite').innerText = `R$ ${ticketMedioConvite.toFixed(2)} / convite`;
 
-            document.getElementById('vendas-badge-pago').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Pagos: R$ ${totalPago.toFixed(2)}</span>`;
-            document.getElementById('vendas-badge-pendente').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Pendentes: R$ ${totalPendente.toFixed(2)}</span>`;
-            document.getElementById('vendas-total-arrecadado-tabela').innerText = `Total Geral: R$ ${totalArrecadado.toFixed(2)}`;
+            document.getElementById('vendas-badge-pago').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Pagos: R$ ${stats.totalPago.toFixed(2)}</span>`;
+            document.getElementById('vendas-badge-pendente').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Pendentes: R$ ${stats.totalPendente.toFixed(2)}</span>`;
+            document.getElementById('vendas-total-arrecadado-tabela').innerText = `Total: R$ ${stats.totalArrecadado.toFixed(2)}`;
 
-            let pctMeta = Math.min(100, Math.max(0, (totalConvites / 100) * 100));
-            document.getElementById('vendas-barra-meta').style.width = `${pctMeta}%`;
-            document.getElementById('vendas-meta-pct').innerText = `${pctMeta.toFixed(0)}% Ocupado (${totalConvites}/100)`;
+            // Atualiza Barra Segmentada de Breakeven (Ajuste 4)
+            const capacidadeIdeal = Math.max(100, stats.totalConvites);
+            const bePosPct = Math.min(90, Math.max(10, (breakevenAdultos / capacidadeIdeal) * 100));
+            const barraPct = Math.min(100, Math.max(0, (stats.faixas.adulto / capacidadeIdeal) * 100));
 
-            let totalDiv = totalArrecadado > 0 ? totalArrecadado : 1;
-            document.getElementById('pgto-val-pix').innerText = `R$ ${pgtoTotais["Pix"].toFixed(0)}`;
-            document.getElementById('pgto-pct-pix').innerText = `${((pgtoTotais["Pix"]/totalDiv)*100).toFixed(0)}%`;
+            document.getElementById('vendas-meta-be-num').innerText = `${breakevenAdultos}`;
+            document.getElementById('vendas-barra-meta').style.width = `${barraPct}%`;
+            document.getElementById('vendas-marcador-be').style.left = `${bePosPct}%`;
+            document.getElementById('vendas-zona-lucro-bg').style.width = `${100 - bePosPct}%`;
+            document.getElementById('vendas-tag-marcador-be').innerText = `BE: ${breakevenAdultos} ad.`;
+            document.getElementById('vendas-meta-pct').innerText = `${stats.faixas.adulto} / ${breakevenAdultos} Adultos`;
+            document.getElementById('vendas-ocupacao-total-txt').innerHTML = `Ocupação Geral: <strong class="text-white">${stats.totalConvites} / 100</strong> convites`;
 
-            document.getElementById('pgto-val-credito').innerText = `R$ ${pgtoTotais["Cartão de Crédito"].toFixed(0)}`;
-            document.getElementById('pgto-pct-credito').innerText = `${((pgtoTotais["Cartão de Crédito"]/totalDiv)*100).toFixed(0)}%`;
+            const elStatusBeDetalhe = document.getElementById('vendas-status-be-detalhe');
+            if (stats.faixas.adulto >= breakevenAdultos && breakevenAdultos > 0) {
+                const sobraAd = stats.faixas.adulto - breakevenAdultos;
+                elStatusBeDetalhe.className = "font-bold text-emerald-400";
+                elStatusBeDetalhe.innerText = `✓ Ponto de equilíbrio atingido! (+${sobraAd} adultos já gerando lucro líquido)`;
+            } else {
+                const faltamAd = Math.max(0, breakevenAdultos - stats.faixas.adulto);
+                elStatusBeDetalhe.className = "font-bold text-amber-300";
+                elStatusBeDetalhe.innerText = `Faltam ${faltamAd} adultos pagantes para zerar os custos do evento`;
+            }
 
-            document.getElementById('pgto-val-debito').innerText = `R$ ${pgtoTotais["Cartão de Débito"].toFixed(0)}`;
-            document.getElementById('pgto-pct-debito').innerText = `${((pgtoTotais["Cartão de Débito"]/totalDiv)*100).toFixed(0)}%`;
+            // Mix de Pagamentos
+            const totalDiv = stats.totalArrecadado > 0 ? stats.totalArrecadado : 1;
+            document.getElementById('pgto-val-pix').innerText = `R$ ${stats.pgtoTotais["Pix"].toFixed(0)}`;
+            document.getElementById('pgto-pct-pix').innerText = `${((stats.pgtoTotais["Pix"]/totalDiv)*100).toFixed(0)}%`;
 
-            document.getElementById('pgto-val-dinheiro').innerText = `R$ ${pgtoTotais["Dinheiro"].toFixed(0)}`;
-            document.getElementById('pgto-pct-dinheiro').innerText = `${((pgtoTotais["Dinheiro"]/totalDiv)*100).toFixed(0)}%`;
+            document.getElementById('pgto-val-credito').innerText = `R$ ${stats.pgtoTotais["Cartão de Crédito"].toFixed(0)}`;
+            document.getElementById('pgto-pct-credito').innerText = `${((stats.pgtoTotais["Cartão de Crédito"]/totalDiv)*100).toFixed(0)}%`;
+
+            document.getElementById('pgto-val-debito').innerText = `R$ ${stats.pgtoTotais["Cartão de Débito"].toFixed(0)}`;
+            document.getElementById('pgto-pct-debito').innerText = `${((stats.pgtoTotais["Cartão de Débito"]/totalDiv)*100).toFixed(0)}%`;
+
+            document.getElementById('pgto-val-dinheiro').innerText = `R$ ${stats.pgtoTotais["Dinheiro"].toFixed(0)}`;
+            document.getElementById('pgto-pct-dinheiro').innerText = `${((stats.pgtoTotais["Dinheiro"]/totalDiv)*100).toFixed(0)}%`;
         }
 
+        // ==========================================
+        // SUBMITS & AÇÕES CRUD DE VENDAS
+        // ==========================================
         document.getElementById('form-venda').addEventListener('submit', function(e) {
             e.preventDefault();
             const nome = document.getElementById('v-nome').value;
@@ -2479,7 +2768,7 @@
             const endereco = document.getElementById('v-endereco').value;
             const qtd = parseInt(document.getElementById('v-qtd').value) || 1;
             const formaPgto = document.getElementById('v-forma-pgto').value;
-            const statusPgto = document.getElementById('v-status-pgto').value || "Pendente";
+            const statusPgto = document.getElementById('v-status-pgto').value || "Pago";
             const parcelas = formaPgto === 'Cartão de Crédito' ? (parseInt(document.getElementById('v-parcelas').value) || 1) : 1;
 
             const titularSelectVal = document.getElementById('v-titular-lote').value;
@@ -2503,7 +2792,8 @@
                         nome: nomesAcomp[i].value,
                         doc: docsAcomp[i].value,
                         loteText: acLoteText,
-                        valorUnit: acValor
+                        valorUnit: acValor,
+                        checkin: false
                     });
                 }
             }
@@ -2520,6 +2810,7 @@
                 endereco,
                 titularLote: titularLoteText,
                 titularValor,
+                titularCheckin: false,
                 qtd,
                 acompanhantes,
                 subtotalIngressos,
@@ -2541,11 +2832,13 @@
             document.getElementById('v-endereco').value = '';
             document.getElementById('v-qtd').value = '1';
             document.getElementById('v-forma-pgto').value = 'Pix';
-            document.getElementById('v-status-pgto').value = 'Pendente';
+            document.getElementById('v-status-pgto').value = 'Pago';
             toggleParcelamentoCredito();
             atualizarCamposAcompanhantes();
+            toggleFormNovaVenda(false);
 
-            renderVendas();
+            renderAll();
+            mostrarToast(`Venda de ${nome} registrada com sucesso!`);
         });
 
         function abrirModalEditar(id) {
@@ -2578,7 +2871,8 @@
                 v.statusPgto = document.getElementById('edit-status-pgto').value || 'Pendente';
                 v.endereco = document.getElementById('edit-endereco').value;
                 salvarDados(v);
-                renderVendas();
+                renderAll();
+                mostrarToast('Reserva atualizada!');
             }
             fecharModalEditar();
         });
@@ -2586,7 +2880,7 @@
         async function removerVenda(id) {
             listaVendas = listaVendas.filter(v => v.id !== id);
             localStorage.setItem('cm_vendas', JSON.stringify(listaVendas));
-            renderVendas();
+            renderAll();
 
             if (sb) {
                 atualizarBadgeBanco('sync', 'Excluindo...');
@@ -2600,7 +2894,7 @@
             if (venda) {
                 venda.statusPgto = (venda.statusPgto || 'Pendente') === 'Pago' ? 'Pendente' : 'Pago';
                 salvarDados(venda);
-                renderVendas();
+                renderAll();
             }
         }
 
@@ -2609,15 +2903,15 @@
             if (venda) {
                 venda.statusNF = venda.statusNF === 'Emitida' ? 'Pendente' : 'Emitida';
                 salvarDados(venda);
-                renderVendas();
+                renderAll();
             }
         }
 
         function renderAll() {
             renderFB();
             renderFixos();
-            renderSimulador();
             renderVendas();
+            atualizarIndicadoresGlobais();
         }
 
         document.addEventListener('DOMContentLoaded', () => {
